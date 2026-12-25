@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Jadwal Jumat{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-lg">
+    <header class="mb-4 flex items-center gap-3">
+        <a href="{% url 'worship:imam' %}?tab=jumat" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+        <div class="min-w-0 flex-1">
+            <h1 class="text-lg font-extrabold text-deep">{{ action }} Jadwal Jumat</h1>
+            <p class="truncate text-[11px] font-medium text-slate-500">Tanggal wajib hari Jumat</p>
+        </div>
+    </header>
+
+    <nav class="imam-tabs mb-4" aria-label="Menu jadwal imam">
+        <a href="?tab=harian"><i class="fa-solid fa-calendar-day"></i>Hari Ini</a>
+        <a href="?tab=kalender"><i class="fa-solid fa-calendar-days"></i>Kalender</a>
+        <a href="?tab=jumat" class="is-active"><i class="fa-solid fa-mosque"></i>Jum'at</a>
+        <a href="?tab=pengaturan"><i class="fa-solid fa-sliders"></i>Aturan</a>
+        <a href="?tab=tertib"><i class="fa-solid fa-book-open"></i>Tata Tertib</a>
+    </nav>
+
+    <form method="post" class="space-y-3">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <section class="rounded-[24px] bg-white p-4 shadow-sm">
+            <h2 class="mb-3 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-mosque text-champagne-500"></i> Detail Jumat</h2>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {% include "partials/form_field.html" with field=form.tanggal label="Tanggal (harus Jumat)" wrapper_class="sm:col-span-2" %}
+                {% include "partials/form_field.html" with field=form.khotib label="Khotib" %}
+                {% include "partials/form_field.html" with field=form.imam label="Imam" %}
+                {% include "partials/form_field.html" with field=form.muadzin label="Muadzin" wrapper_class="sm:col-span-2" %}
+                {% include "partials/form_field.html" with field=form.catatan label="Catatan (opsional)" wrapper_class="sm:col-span-2" %}
+            </div>
+        </section>
+        <button type="submit" class="btn-imam w-full px-4 py-3.5 text-xs"><i class="fa-solid fa-floppy-disk"></i> Simpan Jadwal</button>
+        <a href="{% url 'worship:imam' %}?tab=jumat" class="btn-imam-soft block w-full px-4 py-3.5 text-center text-xs">Batal</a>
+    </form>
+
+    {% if objek %}
+    <form method="post" action="{% url 'worship:imam_jumat_delete' objek.pk %}" class="mt-2" onsubmit="return confirm('Hapus jadwal Jumat ini?')">
+        {% csrf_token %}
+        <button type="submit" class="btn-imam-danger w-full px-4 py-3.5 text-xs"><i class="fa-solid fa-trash"></i> Hapus Jadwal</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "public/base.html" %}
+{% load rupiah %}
+{% block title %}Verifikasi Sertifikat Wakaf{% endblock %}
+{% block content %}
+<div class="max-w-lg mx-auto">
+    <h1 class="text-2xl md:text-3xl font-extrabold text-emerald-950 mb-6 text-center">Verifikasi Sertifikat Wakaf</h1>
+    {% if sertifikat %}
+    <div class="bg-white rounded-3xl shadow-xl border border-champagne-300 p-8 text-center">
+        <div class="text-champagne-500 text-4xl mb-3">&#10004;</div>
+        <div class="text-xs font-bold uppercase tracking-widest text-emerald-700 mb-2">Sertifikat Wakaf Digital</div>
+        <div class="text-xl font-extrabold text-emerald-950">No. {{ sertifikat.nomor }}</div>
+        <p class="text-slate-600 text-sm mt-2">{{ sertifikat.masjid.nama }}</p>
+        <div class="my-6 border-t border-b border-champagne-200 py-4 space-y-1 text-sm">
+            <div><span class="text-slate-500">Nama Wakif:</span> <strong class="text-emerald-950">{{ sertifikat.nama_wakif }}</strong></div>
+            {% if sertifikat.alamat_wakif %}<div><span class="text-slate-500">Alamat:</span> {{ sertifikat.alamat_wakif }}</div>{% endif %}
+            <div><span class="text-slate-500">Tanggal:</span> {{ sertifikat.tanggal|date:"d M Y" }}</div>
+            {% if sertifikat.nominal %}<div><span class="text-slate-500">Nominal:</span> {{ sertifikat.nominal|rupiah }}</div>{% endif %}
+            <div><span class="text-slate-500">Status:</span> <strong>{{ sertifikat.get_status_display }}</strong></div>
+        </div>
+        {% if sertifikat.keterangan %}<p class="text-sm text-slate-600">{{ sertifikat.keterangan }}</p>{% endif %}
+        <div class="mt-4 text-xs text-slate-400">Kode verifikasi: {{ sertifikat.kode_verifikasi }}</div>
+    </div>
+    {% else %}
+    <div class="bg-white rounded-3xl shadow-md border border-rose-200 p-8 text-center">
+        <div class="text-rose-500 text-4xl mb-3">&#10008;</div>
+        <p class="font-bold text-rose-900">Sertifikat tidak ditemukan.</p>
+        <p class="text-xs text-slate-500 mt-2">Kode: {{ kode }}</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

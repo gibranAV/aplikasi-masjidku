@@ -1,0 +1,37 @@
+{% extends "public/base.html" %}
+{% block title %}Qurban - {{ masjid.nama }}{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <h1 class="text-2xl md:text-3xl font-extrabold text-emerald-950 mb-2">Pendaftaran Qurban</h1>
+    <p class="text-slate-600 text-sm mb-6">{{ masjid.nama }}</p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl p-6 border border-emerald-100">
+            <h2 class="font-extrabold text-emerald-950 mb-4">Daftar Peserta</h2>
+            <form method="post" class="space-y-3">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+                {% for field in form %}
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">{{ field.label }}</label>
+                    {{ field }} {{ field.errors }}
+                </div>
+                {% endfor %}
+                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-950 text-champagne-300 font-bold hover:bg-emerald-900">Kirim Pendaftaran</button>
+            </form>
+        </div>
+        <div class="bg-white rounded-2xl p-6 border border-emerald-100">
+            <h2 class="font-extrabold text-emerald-950 mb-4">Peserta Terdaftar</h2>
+            <div class="space-y-2">
+                {% for p in peserta %}
+                <div class="p-3 rounded-xl bg-emerald-50/40 border border-emerald-100">
+                    <div class="font-semibold text-sm text-slate-800">{{ p.nama }}</div>
+                    <div class="text-xs text-slate-500">{{ p.jenis_qurban|title }} &middot; {{ p.jumlah }} ekor &middot; {{ p.get_status_display }}</div>
+                </div>
+                {% empty %}
+                <p class="text-sm text-slate-500">Belum ada peserta.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

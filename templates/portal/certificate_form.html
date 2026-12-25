@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-md mx-auto py-6 lg:py-12">
+    <div class="bg-white rounded-3xl shadow-xl border border-emerald-100/60 p-6 md:p-10">
+        <h1 class="font-extrabold text-emerald-950 text-lg lg:text-xl mb-6">Buat Sertifikat Wakaf</h1>
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Sertifikat</label>
+                {{ form.nomor }} {{ form.nomor.errors }}
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Wakif</label>
+                {{ form.nama_wakif }} {{ form.nama_wakif.errors }}
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Wakif</label>
+                {{ form.alamat_wakif }} {{ form.alamat_wakif.errors }}
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal</label>
+                {{ form.nominal }} {{ form.nominal.errors }}
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal</label>
+                {{ form.tanggal }} {{ form.tanggal.errors }}
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Verifikasi</label>
+                {{ form.kode_verifikasi }} {{ form.kode_verifikasi.errors }}
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan</label>
+                {{ form.keterangan }} {{ form.keterangan.errors }}
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+                {{ form.status }} {{ form.status.errors }}
+            </div>
+            <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-950 text-champagne-300 font-bold hover:bg-emerald-900">Simpan Sertifikat</button>
+        </form>
+        <p class="mt-5 text-center text-xs text-slate-500"><a href="{% url 'portal:manage_certificates' %}" class="text-emerald-900 font-bold underline">Kembali</a></p>
+    </div>
+</div>
+{% endblock %}

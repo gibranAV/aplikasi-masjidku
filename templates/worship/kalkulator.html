@@ -1,0 +1,388 @@
+{% extends "base.html" %}
+{% load static rupiah %}
+{% block title %}Kalkulator &middot; {{ masjid.nama }}{% endblock %}
+{% block main_class %}w-full flex-1 px-0 py-0 pb-24 md:pb-8{% endblock %}
+
+{% block content %}
+<style>
+.kl-page{max-width:1080px;margin:0 auto;padding:20px 16px 40px}
+@media(min-width:768px){.kl-page{padding:28px 28px 48px}}
+.kl-back{display:inline-flex;align-items:center;gap:7px;margin-bottom:14px;padding:8px 13px;border-radius:12px;background:#fff;border:1px solid rgba(4,47,36,.08);box-shadow:0 1px 2px rgba(4,47,36,.06);font-size:11.5px;font-weight:800;color:#042f24;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
+.kl-back:hover{transform:translateY(-1px);box-shadow:0 6px 14px -8px rgba(4,47,36,.4)}
+.kl-back i{font-size:11px;color:#A3803C}
+.kl-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin:6px 0 18px}
+.kl-head h1{font-size:clamp(22px,3vw,29px);font-weight:800;letter-spacing:-.03em;color:#042f24;line-height:1.1}
+.kl-head p{margin-top:6px;font-size:13px;color:#64748b;font-weight:500;max-width:520px;line-height:1.5}
+.kl-modswitch{display:inline-flex;background:#e9efea;padding:4px;border-radius:16px;gap:2px}
+.kl-modswitch a{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:12px;font-size:12.5px;font-weight:800;color:#475569;text-decoration:none}
+.kl-modswitch a.on{background:#fff;color:#042f24;box-shadow:0 1px 2px rgba(4,47,36,.12),0 6px 14px -10px rgba(4,47,36,.35)}
+.kl-modswitch a i{font-size:11px;opacity:.8}
+.kl-card{background:#fff;border:1px solid rgba(4,47,36,.07);border-radius:24px;box-shadow:0 1px 1px rgba(4,47,36,.03),0 22px 44px -32px rgba(4,47,36,.35);padding:20px}
+.kl-card + .kl-card{margin-top:14px}
+.kl-card h2{font-size:14.5px;font-weight:800;letter-spacing:-.01em;color:#042f24}
+.kl-sub{font-size:11.5px;color:#64748b;font-weight:500;line-height:1.55;margin-top:4px}
+.kl-eyebrow{font-size:9.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#8b98a5}
+.kl-split{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+@media(min-width:1024px){.kl-split{grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr)}.kl-sticky{position:sticky;top:76px}}
+.kl-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 1px}
+.kl-chips::-webkit-scrollbar{display:none}
+.kl-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;border:1px solid #e2e8f0;background:#fff;border-radius:12px;padding:8px 12px;font-size:11.5px;font-weight:800;color:#334155;text-decoration:none}
+.kl-chip i{font-size:10px;color:#94a3b8}
+.kl-chip:hover{border-color:#cbd5e1}
+.kl-chip.on{background:#042f24;border-color:#042f24;color:#f3e7c4;box-shadow:0 8px 18px -12px rgba(4,47,36,.6)}
+.kl-chip.on i{color:#D4AF37}
+.kl-chip-plus{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:#0b5a45;background:#eef4ef;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.kl-field{display:block}
+.kl-field .lbl{display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:6px}
+.kl-inputwrap{position:relative;display:flex;align-items:center}
+.kl-inputwrap .pre,.kl-inputwrap .suf{position:absolute;font-size:11px;font-weight:700;color:#94a3b8;pointer-events:none}
+.kl-inputwrap .pre{left:14px}
+.kl-inputwrap .suf{right:14px}
+.kl-inputwrap input{width:100%;border:1px solid transparent;background:#f4f7f5;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:700;color:#0f172a;outline:none;font-variant-numeric:tabular-nums}
+.kl-inputwrap input.with-pre{padding-left:38px}
+.kl-inputwrap input.with-suf{padding-right:46px}
+.kl-inputwrap input::placeholder{color:#a8b3be;font-weight:600}
+.kl-inputwrap input:focus{background:#fff;border-color:#0b5a45;box-shadow:0 0 0 4px rgba(11,90,69,.10)}
+.kl-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.kl-grid2{grid-template-columns:1fr}}
+.kl-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:12px 18px;font-size:12.5px;font-weight:800;cursor:pointer;text-decoration:none}
+.kl-btn-main{background:#042f24;color:#f3e7c4;box-shadow:0 14px 26px -16px rgba(4,47,36,.65)}
+.kl-btn-main:hover{background:#0b3f31}
+.kl-btn-soft{background:#eef4ef;color:#042f24}
+.kl-btn-soft:hover{background:#e3ece5}
+.kl-btn-row{display:flex;gap:8px;margin-top:14px}
+.kl-stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.kl-stat{flex:1 1 120px;background:#f7faf8;border:1px solid #e8efea;border-radius:14px;padding:10px 12px}
+.kl-stat b{display:block;font-size:12.5px;font-weight:800;color:#042f24;font-variant-numeric:tabular-nums}
+.kl-stat span{display:block;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8;margin-bottom:2px}
+.kl-src{margin-top:14px;border-radius:16px;background:#f7faf8;border:1px solid #e8efea;padding:12px 14px}
+.kl-src-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:10.5px;font-weight:800;color:#042f24}
+.kl-src-head i{color:#b08a1e;margin-right:4px}
+.kl-src-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin-top:10px}
+.kl-src-grid small{display:block;font-size:8.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#94a3b8}
+.kl-src-grid b{display:block;font-size:11px;font-weight:800;color:#042f24;line-height:1.35}
+.kl-sparkwrap{margin-top:12px;border-radius:14px;background:#fff;border:1px solid #e8efea;padding:10px 10px 8px}
+.kl-spark{width:100%;height:110px;display:block}
+.kl-spark-axis{display:flex;justify-content:space-between;font-size:9px;font-weight:700;color:#94a3b8;margin-top:4px;padding:0 2px}
+.kl-avgstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.kl-avgstats>div{background:#fff;border:1px solid #e8efea;border-radius:12px;padding:8px 10px}
+.kl-avgstats small{display:block;font-size:8.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8}
+.kl-avgstats b{display:block;font-size:11px;font-weight:800;color:#042f24;margin-top:1px;font-variant-numeric:tabular-nums}
+.kl-tag{font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:#eef4ef;color:#0b5a45;border:1px solid #dbe7de;white-space:nowrap}
+.kl-foot{font-size:10px;color:#94a3b8;font-weight:500;line-height:1.55;margin-top:12px}
+.kl-result-hero{position:relative;overflow:hidden;border-radius:24px;padding:22px;color:#f3e7c4;background:radial-gradient(120% 140% at 100% 0,#0f6049 0%,#083a2d 48%,#042f24 100%);box-shadow:0 26px 50px -30px rgba(4,47,36,.7)}
+.kl-result-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(300px 160px at 100% 0,rgba(212,175,55,.28),transparent 70%);pointer-events:none}
+.kl-result-hero:after{content:"";position:absolute;left:22px;right:22px;top:0;height:2px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.85),transparent)}
+.kl-result-label{font-size:9.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#9fd3bd}
+.kl-result-amount{font-size:clamp(28px,4vw,34px);font-weight:800;letter-spacing:-.02em;color:#fff;line-height:1.1;margin-top:6px;font-variant-numeric:tabular-nums}
+.kl-result-note{font-size:11.5px;font-weight:500;color:#b8ded1;margin-top:8px;line-height:1.5}
+.kl-pill-ok{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:rgba(212,175,55,.16);border:1px solid rgba(212,175,55,.45);color:#f3e7c4}
+.kl-result-empty{border-radius:20px;border:1px dashed #d5e2d9;background:#fbfdfb;padding:22px;text-align:center;color:#64748b}
+.kl-result-empty i{display:block;font-size:20px;color:#b8cfc3;margin-bottom:8px}
+.kl-result-empty p{font-size:12px;font-weight:600;line-height:1.5}
+.kl-result-rows{margin-top:14px;background:#fff;border:1px solid rgba(4,47,36,.07);border-radius:22px;padding:8px 18px;box-shadow:0 18px 38px -30px rgba(4,47,36,.4)}
+.kl-person{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #f0f4f1}
+.kl-person:last-child{border-bottom:0}
+.kl-person .nm{font-size:12.5px;font-weight:800;color:#042f24;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kl-person .sub{font-size:10.5px;color:#7c8a97;font-weight:600;margin-top:2px}
+.kl-person .amt{font-size:13.5px;font-weight:800;color:#042f24;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.kl-share{display:inline-flex;border-radius:999px;padding:2px 8px;font-size:9.5px;font-weight:800;background:#eef4ef;color:#0b5a45}
+.kl-person.is-blocked .nm,.kl-person.is-blocked .amt{color:#a0aab5}
+.kl-person.is-blocked .kl-share{background:#f1f5f9;color:#94a3b8}
+.kl-sisa{display:flex;justify-content:space-between;gap:10px;margin-top:12px;padding:12px 16px;border-radius:14px;background:#f7f4ea;border:1px solid #eee3c8;font-size:11.5px;font-weight:800;color:#7a5b12}
+.kl-alert{border-radius:16px;padding:12px 14px;font-size:11.5px;font-weight:600;line-height:1.55}
+.kl-alert-warn{background:#fdf8ec;border:1px solid #f0e0bc;color:#7a5b12}
+.kl-alert-err{background:#fef2f2;border:1px solid #fecaca;color:#7f1d1d;margin-bottom:14px}
+.kl-step{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.kl-step-num{width:28px;height:28px;border-radius:10px;display:grid;place-items:center;background:#eef4ef;color:#042f24;font-size:11.5px;font-weight:800;flex:0 0 auto}
+.kl-tarikah{background:#f7faf8;border:1px solid #e8efea;border-radius:18px;padding:14px}
+.kl-tarikah .kl-field .lbl{color:#0b5a45}
+.kl-potongan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.kl-potongan{grid-template-columns:1fr}}
+details.kl-hgroup{border:1px solid #e8efea;border-radius:18px;background:#fff;overflow:hidden}
+details.kl-hgroup + details.kl-hgroup{margin-top:8px}
+details.kl-hgroup summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;cursor:pointer;font-size:12.5px;font-weight:800;color:#042f24}
+details.kl-hgroup summary::-webkit-details-marker{display:none}
+details.kl-hgroup summary .gname{display:flex;align-items:center;gap:9px}
+details.kl-hgroup summary .gname i{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:#eef4ef;color:#0b5a45;font-size:10px}
+details.kl-hgroup summary .chev{color:#94a3b8;font-size:10px;transition:transform .15s}
+details.kl-hgroup[open] summary .chev{transform:rotate(180deg)}
+details.kl-hgroup .gbody{padding:0 14px 14px}
+.kl-hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:560px){.kl-hgrid{grid-template-columns:1fr}}
+.kl-hgrid label{font-size:10.5px;font-weight:700;color:#5b6b78;display:block}
+.kl-hgrid input{width:100%;margin-top:4px;border:1px solid transparent;background:#f4f7f5;border-radius:11px;padding:9px 10px;font-size:12.5px;font-weight:700;color:#0f172a;text-align:right;outline:none;font-variant-numeric:tabular-nums}
+.kl-hgrid input:focus{background:#fff;border-color:#0b5a45;box-shadow:0 0 0 3px rgba(11,90,69,.10)}
+</style>
+
+<div class="kl-page">
+  <a href="{% url 'worship:dashboard' %}" class="kl-back" aria-label="Kembali ke Dashboard Ibadah"><i class="fa-solid fa-arrow-left"></i>Kembali</a>
+  <div class="kl-head">
+    <div>
+      <h1>Kalkulator</h1>
+      <p>Dua kalkulator syariat dalam satu tempat: hitung zakat harta dan simulasi pembagian warisan (faraidh).</p>
+    </div>
+    <nav class="kl-modswitch" aria-label="Pilih modul">
+      <a href="?modul=zakat" class="{% if modul == 'zakat' %}on{% endif %}"><i class="fa-solid fa-hand-holding-dollar"></i>Zakat</a>
+      <a href="?modul=waris" class="{% if modul == 'waris' %}on{% endif %}"><i class="fa-solid fa-scale-balanced"></i>Waris</a>
+    </nav>
+  </div>
+
+  {% if modul == 'zakat' %}
+  <div class="kl-split">
+    <div>
+      <section class="kl-card">
+        <div class="kl-eyebrow">Jenis zakat</div>
+        <div class="kl-chips" style="margin-top:10px">
+          <a href="?modul=zakat&jenis=penghasilan" class="kl-chip {% if jenis == 'penghasilan' %}on{% endif %}"><i class="fa-solid fa-briefcase"></i>Penghasilan</a>
+          <a href="?modul=zakat&jenis=perusahaan&ptype={{ ptype }}" class="kl-chip {% if jenis == 'perusahaan' %}on{% endif %}"><i class="fa-solid fa-building"></i>Perusahaan</a>
+          <a href="?modul=zakat&jenis=perdagangan" class="kl-chip {% if jenis == 'perdagangan' %}on{% endif %}"><i class="fa-solid fa-store"></i>Perdagangan</a>
+          <a href="?modul=zakat&jenis=emas" class="kl-chip {% if jenis == 'emas' %}on{% endif %}"><i class="fa-solid fa-coins"></i>Emas</a>
+        </div>
+        {% if nisab %}
+        <div class="kl-stats">
+          <div class="kl-stat"><span>Kadar zakat</span><b>2,5%</b></div>
+          <div class="kl-stat"><span>Nisab / tahun</span><b>{{ nisab.nisab_tahunan|rupiah }}</b></div>
+          <div class="kl-stat"><span>Nisab / bulan</span><b>{{ nisab.nisab_bulanan|rupiah }}</b></div>
+          <div class="kl-stat"><span>Nisab emas</span><b>{{ nisab.nisab_emas_gram }} gram</b></div>
+        </div>
+        <div class="kl-src">
+          <div class="kl-src-head">
+            <span><i class="fa-solid fa-chart-line"></i>Sumber nisab</span>
+            <span class="kl-tag">rata-rata emas 3 bulan</span>
+          </div>
+          <div class="kl-src-grid">
+            <div><small>Rata-rata harga emas</small><b>{{ nisab.rata_harga|rupiah }}/gram</b></div>
+            <div><small>Periode</small><b>{{ nisab.awal|date:"j M Y" }} &ndash; {{ nisab.akhir|date:"j M Y" }}</b></div>
+            <div><small>Sampel data</small><b>{{ nisab.n_sampel }} hari</b></div>
+            <div><small>Rumus</small><b>ceil(avg &times; {{ nisab.nisab_emas_gram }} gr) / 12</b></div>
+          </div>
+          {% if nisab.spark %}
+          <div class="kl-sparkwrap">
+            {{ nisab.spark|safe }}
+            <div class="kl-spark-axis"><span>{{ nisab.awal|date:"j M" }}</span><span>{{ nisab.n_sampel }} hari</span><span>{{ nisab.akhir|date:"j M Y" }}</span></div>
+          </div>
+          <div class="kl-avgstats">
+            <div><small>Terendah</small><b>{{ nisab.min_harga|rupiah }}</b></div>
+            <div><small>Rata-rata</small><b>{{ nisab.rata_harga|rupiah }}</b></div>
+            <div><small>Tertinggi</small><b>{{ nisab.max_harga|rupiah }}</b></div>
+          </div>
+          {% endif %}
+        </div>
+        {% else %}
+        <div class="kl-alert kl-alert-warn" style="margin-top:14px"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Data harga emas belum tersedia. Jalankan <code>manage.py sync_harga_emas</code> agar nisab dapat dihitung.</div>
+        {% endif %}
+      </section>
+
+      {% if jenis == 'penghasilan' %}
+      <section class="kl-card" style="margin-top:14px">
+        <h2>Zakat Penghasilan</h2>
+        <p class="kl-sub">Nisab bulanan setara 1/12 &times; {{ nisab.nisab_emas_gram|default:85 }} gram emas. Wajib zakat bila jumlah penghasilan bulanan mencapai nisab.</p>
+        <form method="post" class="space-y-0">
+          {% csrf_token %}<input type="hidden" name="jenis" value="penghasilan">
+          <div class="kl-grid2" style="margin-top:16px">
+            <label class="kl-field"><span class="lbl">Gaji / pendapatan per bulan</span>
+              <span class="kl-inputwrap"><span class="pre">Rp</span><input class="with-pre money-inp" name="gaji" inputmode="numeric" value="{{ form.gaji|default:'' }}" placeholder="0"></span></label>
+            <label class="kl-field"><span class="lbl">Penghasilan lain per bulan</span>
+              <span class="kl-inputwrap"><span class="pre">Rp</span><input class="with-pre money-inp" name="lain" inputmode="numeric" value="{{ form.lain|default:'' }}" placeholder="0"></span></label>
+          </div>
+          <div class="kl-btn-row">
+            <button type="submit" class="kl-btn kl-btn-main" style="flex:1"><i class="fa-solid fa-calculator"></i>Hitung Zakat</button>
+            <a href="?modul=zakat&jenis=penghasilan" class="kl-btn kl-btn-soft">Reset</a>
+          </div>
+        </form>
+      </section>
+      {% elif jenis == 'perusahaan' %}
+      <section class="kl-card" style="margin-top:14px">
+        <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px">
+          <div><h2>Zakat Perusahaan</h2><p class="kl-sub">Nisab tahunan {{ nisab.nisab_tahunan|rupiah }}. Pilih jenis usaha.</p></div>
+          <div class="kl-chips" style="margin:0">
+            <a href="?modul=zakat&jenis=perusahaan&ptype=jasa" class="kl-chip {% if ptype == 'jasa' %}on{% endif %}"><i class="fa-solid fa-user-tie"></i>Jasa</a>
+            <a href="?modul=zakat&jenis=perusahaan&ptype=dagang" class="kl-chip {% if ptype == 'dagang' %}on{% endif %}"><i class="fa-solid fa-industry"></i>Dagang / Industri</a>
+          </div>
+        </div>
+        <form method="post" style="margin-top:16px">
+          {% csrf_token %}<input type="hidden" name="jenis" value="perusahaan"><input type="hidden" name="ptype" value="{{ ptype }}">
+          {% if ptype == 'jasa' %}
+          <label class="kl-field"><span class="lbl">Pendapatan sebelum pajak (per tahun)</span>
+            <span class="kl-inputwrap"><span class="pre">Rp</span><input class="with-pre money-inp" name="bruto" inputmode="numeric" value="{{ form.bruto|default:'' }}" placeholder="0"></span></label>
+          {% else %}
+          <div class="kl-grid2">
+            <label class="kl-field"><span class="lbl">Aktiva lancar</span>
+              <span class="kl-inputwrap"><span class="pre">Rp</span><input class="with-pre money-inp" name="aktiva" inputmode="numeric" value="{{ form.aktiva|default:'' }}" placeholder="0"></span></label>
+            <label class="kl-field"><span class="lbl">Pasiva lancar</span>
+              <span class="kl-inputwrap"><span class="pre">Rp</span><input class="with-pre money-inp" name="pasiva" inputmode="numeric" value="{{ form.pasiva|default:'' }}" placeholder="0"></span></label>
+          </div>
+          {% endif %}
+          <div class="kl-btn-row">
+            <button type="submit" class="kl-btn kl-btn-main" style="flex:1"><i class="fa-solid fa-calculator"></i>Hitung Zakat</button>
+            <a href="?modul=zakat&jenis=perusahaan&ptype={{ ptype }}" class="kl-btn kl-btn-soft">Reset</a>
+          </div>
+        </form>
+      </section>
+      {% elif jenis == 'perdagangan' %}
+      <section class="kl-card" style="margin-top:14px">
+        <h2>Zakat Perdagangan</h2>
+        <p class="kl-sub">Dihitung dari aset lancar + laba usaha. Nisab tahunan {{ nisab.nisab_tahunan|rupiah }}.</p>
+        <form method="post">
+          {% csrf_token %}<input type="hidden" name="jenis" value="perdagangan">
+          <div class="kl-grid2" style="margin-top:16px">
+            <label class="kl-field"><span class="lbl">Aset lancar</span>
+              <span class="kl-inputwrap"><span class="pre">Rp</span><input class="with-pre money-inp" name="aset" inputmode="numeric" value="{{ form.aset|default:'' }}" placeholder="0"></span></label>
+            <label class="kl-field"><span class="lbl">Laba</span>
+              <span class="kl-inputwrap"><span class="pre">Rp</span><input class="with-pre money-inp" name="laba" inputmode="numeric" value="{{ form.laba|default:'' }}" placeholder="0"></span></label>
+          </div>
+          <div class="kl-btn-row">
+            <button type="submit" class="kl-btn kl-btn-main" style="flex:1"><i class="fa-solid fa-calculator"></i>Hitung Zakat</button>
+            <a href="?modul=zakat&jenis=perdagangan" class="kl-btn kl-btn-soft">Reset</a>
+          </div>
+        </form>
+      </section>
+      {% elif jenis == 'emas' %}
+      <section class="kl-card" style="margin-top:14px">
+        <h2>Zakat Emas &amp; Perak</h2>
+        <p class="kl-sub">Nisab {{ nisab.nisab_emas_gram|default:85 }} gram emas dan telah dimiliki 1 tahun (haul).</p>
+        <form method="post">
+          {% csrf_token %}<input type="hidden" name="jenis" value="emas">
+          <div class="kl-grid2" style="margin-top:16px">
+            <label class="kl-field"><span class="lbl">Jumlah emas dimiliki</span>
+              <span class="kl-inputwrap"><input name="gram" inputmode="decimal" value="{{ form.gram|default:'' }}" placeholder="0" class="with-suf" style="text-align:right"><span class="suf">gram</span></span></label>
+            <label class="kl-field"><span class="lbl">Harga emas per gram</span>
+              <span class="kl-inputwrap"><span class="pre">Rp</span><input class="with-pre money-inp" name="harga" inputmode="numeric" value="{{ form.harga|default:'' }}" placeholder="0"></span></label>
+          </div>
+          <div class="kl-btn-row">
+            <button type="submit" class="kl-btn kl-btn-main" style="flex:1"><i class="fa-solid fa-calculator"></i>Hitung Zakat</button>
+            <a href="?modul=zakat&jenis=emas" class="kl-btn kl-btn-soft">Reset</a>
+          </div>
+        </form>
+      </section>
+      {% endif %}
+    </div>
+
+    <aside class="kl-sticky">
+      {% if hasil %}
+      <div class="kl-result-hero">
+        <span class="kl-result-label">{{ hasil.label }} &middot; 2,5%</span>
+        {% if hasil.wajib %}
+        <div class="kl-result-amount">{{ hasil.zakat_rp }}</div>
+        <p class="kl-result-note">Dasar perhitungan {{ hasil.dasar_rp }} {{ hasil.unit_label }} telah mencapai nisab {{ hasil.nisab_rp }} {{ hasil.unit_label }}.</p>
+        <div style="margin-top:12px"><span class="kl-pill-ok"><i class="fa-solid fa-circle-check"></i>Wajib zakat</span></div>
+        {% else %}
+        <div class="kl-result-amount" style="font-size:24px">Belum mencapai nisab</div>
+        <p class="kl-result-note">Nilai {{ hasil.dasar_rp }} {{ hasil.unit_label }} masih di bawah nisab {{ hasil.nisab_rp }} {{ hasil.unit_label }}. Belum wajib zakat &mdash; dianjurkan bersedekah.</p>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="kl-card" style="padding:18px">
+        <div class="kl-eyebrow" style="margin-bottom:12px">Hasil perhitungan</div>
+        <div class="kl-result-empty"><i class="fa-solid fa-calculator"></i><p>Isi data lalu tekan <b>Hitung Zakat</b>.<br>Hasil akan tampil di sini.</p></div>
+      </div>
+      {% endif %}
+    </aside>
+  </div>
+
+  {% else %}
+  {% if hasil.errors %}
+  <div class="kl-alert kl-alert-err"><i class="fa-solid fa-triangle-exclamation"></i> {{ hasil.errors|join:"<br>"|safe }}</div>
+  {% endif %}
+  <form method="post" id="warisForm" class="kl-split">
+    {% csrf_token %}<input type="hidden" name="modul" value="waris">
+    <div>
+      <section class="kl-card">
+        <div class="kl-step"><span class="kl-step-num">1</span><h2>Harta &amp; hak yang harus dipenuhi</h2></div>
+        <div class="kl-tarikah">
+          <label class="kl-field"><span class="lbl">Total harta / Tarikah <span style="color:#dc2626">*</span></span>
+            <span class="kl-inputwrap"><span class="pre">Rp</span><input class="with-pre money-inp" name="harta" id="w_harta" inputmode="numeric" value="{{ form.harta|default:'' }}" placeholder="0"></span></label>
+        </div>
+        <div style="margin-top:14px">
+          <span class="kl-eyebrow">Potongan hak (boleh dikosongkan)</span>
+          <div class="kl-potongan" style="margin-top:8px">
+            <label class="kl-field"><span class="lbl">Hutang terkait harta</span><span class="kl-inputwrap"><span class="pre">Rp</span><input class="with-pre money-inp" name="hak1" inputmode="numeric" value="{{ form.hak1|default:'' }}" placeholder="0"></span></label>
+            <label class="kl-field"><span class="lbl">Hutang tidak terkait harta</span><span class="kl-inputwrap"><span class="pre">Rp</span><input class="with-pre money-inp" name="hak2" inputmode="numeric" value="{{ form.hak2|default:'' }}" placeholder="0"></span></label>
+            <label class="kl-field"><span class="lbl">Biaya penyelenggaraan jenazah</span><span class="kl-inputwrap"><span class="pre">Rp</span><input class="with-pre money-inp" name="hak3" inputmode="numeric" value="{{ form.hak3|default:'' }}" placeholder="0"></span></label>
+            <label class="kl-field"><span class="lbl">Wasiat (maks. 1/3 tarikah)</span><span class="kl-inputwrap"><span class="pre">Rp</span><input class="with-pre money-inp" name="hak4" inputmode="numeric" value="{{ form.hak4|default:'' }}" placeholder="0"></span></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="kl-card">
+        <div class="kl-step"><span class="kl-step-num">2</span><h2>Ahli waris</h2></div>
+        <p class="kl-sub" style="margin:0 0 12px">Isi jumlah setiap ahli waris yang ditinggalkan. Klik kelompok untuk membuka/menutup.</p>
+        {% for gname, items in waris_fields %}
+        <details class="kl-hgroup"{% if forloop.counter <= 2 %} open{% endif %}>
+          <summary>
+            <span class="gname"><i class="fa-solid {% if gname == 'Pasangan' %}fa-heart{% elif gname == 'Keturunan' %}fa-children{% elif gname == 'Orang Tua & Leluhur' %}fa-people-roof{% elif gname == 'Saudara' %}fa-user-group{% else %}fa-sitemap{% endif %}"></i>{{ gname }}<span class="kl-chip-plus">{{ items|length }}</span></span>
+            <span class="chev"><i class="fa-solid fa-chevron-down"></i></span>
+          </summary>
+          <div class="gbody">
+            <div class="kl-hgrid">
+              {% for k, label in items %}
+              <div><label for="w_{{ k }}">{{ label }}</label><input id="w_{{ k }}" name="{{ k }}" type="number" min="0" step="1" inputmode="numeric" value="{% for kk, vv in form.items %}{% if kk == k %}{{ vv }}{% endif %}{% endfor %}" placeholder="0"></div>
+              {% endfor %}
+            </div>
+          </div>
+        </details>
+        {% endfor %}
+        <p class="kl-foot">Batas: Bapak/Ibu/Suami/Kakek/Nenek maks. 1 &middot; Istri maks. 4 &middot; Suami dan istri tidak bisa diisi bersamaan.</p>
+      </section>
+      <div class="kl-btn-row">
+        <button type="submit" class="kl-btn kl-btn-main" style="flex:1"><i class="fa-solid fa-calculator"></i>Hitung Waris</button>
+        <a href="?modul=waris" class="kl-btn kl-btn-soft">Reset</a>
+      </div>
+    </div>
+
+    <aside class="kl-sticky">
+      <div class="kl-card" style="padding:18px">
+        <div class="kl-eyebrow" style="margin-bottom:12px">Hasil pembagian</div>
+        {% if hasil and not hasil.errors %}
+        <div class="kl-result-hero">
+          <span class="kl-result-label">Harta siap dibagikan (Harta Irst)</span>
+          <div class="kl-result-amount">{{ hasil.base_rp }}</div>
+          <p class="kl-result-note">Tarikah dikurangi hutang, biaya jenazah, dan wasiat.</p>
+        </div>
+        {% if hasil.aul %}
+        <div class="kl-alert kl-alert-warn" style="margin-top:14px"><b>&lsquo;Aul</b> &mdash; total saham melebihi harta; seluruh jatah telah diskalakan proporsional.</div>
+        {% endif %}
+        <div class="kl-result-rows">
+          {% for r in hasil.rows %}
+          {% if r.blocked %}
+          <div class="kl-person is-blocked">
+            <div><div class="nm">{{ r.label }} <span class="kl-share">0</span></div><div class="sub">{{ r.note }}</div></div>
+            <div class="amt">Rp 0</div>
+          </div>
+          {% else %}
+          <div class="kl-person">
+            <div><div class="nm">{{ r.label }} <span class="kl-share">{{ r.share }}</span></div>
+            {% if r.jumlah > 1 %}<div class="sub">{{ r.amount_rp }} per orang &middot; {{ r.jumlah }} orang</div>{% else %}<div class="sub">Penerima tunggal</div>{% endif %}
+            </div>
+            <div class="amt">{{ r.total_rp }}</div>
+          </div>
+          {% endif %}
+          {% endfor %}
+        </div>
+        {% if hasil.sisa %}
+        <div class="kl-sisa"><span>Sisa untuk kerabat terdekat</span><span>{{ hasil.sisa_rp }}</span></div>
+        {% endif %}
+        <p class="kl-foot"><i class="fa-solid fa-circle-info mr-1"></i>Hasil hanya simulasi faraidh. Untuk keputusan hukum, konsultasikan kepada ahli faraidh atau Pengadilan Agama.</p>
+        {% else %}
+        <div class="kl-result-empty"><i class="fa-solid fa-scale-balanced"></i><p>Isi harta dan ahli waris, lalu tekan <b>Hitung Waris</b>.<br>Rincian pembagian akan tampil di sini.</p></div>
+        {% endif %}
+      </div>
+    </aside>
+  </form>
+  {% endif %}
+</div>
+
+<script>
+(function () {
+  document.querySelectorAll('.money-inp').forEach(function (el) {
+    el.addEventListener('input', function () {
+      var raw = el.value.replace(/[^\d]/g, '');
+      el.value = raw ? parseInt(raw, 10).toLocaleString('id-ID') : '';
+    });
+  });
+  var gram = document.querySelector('input[name="gram"]');
+  if (gram) gram.addEventListener('input', function () { gram.value = gram.value.replace(/[^\d.,]/g, '').replace(',', '.'); });
+})();
+</script>
+{% endblock %}

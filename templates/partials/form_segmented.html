@@ -1,0 +1,14 @@
+<div class="{{ wrapper_class|default:'' }}">
+    <span class="mb-1.5 flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+        {{ label|default:field.label }}{% if field.field.required %}<span class="text-champagne-600">*</span>{% endif %}
+    </span>
+    <div class="grid gap-1.5 rounded-2xl bg-sage-50 p-1.5" style="grid-template-columns: repeat({{ cols|default:3 }}, minmax(0, 1fr));">
+        {% for value, text in field.field.choices %}
+        <label class="relative cursor-pointer">
+            <input type="radio" name="{{ field.html_name }}" value="{{ value }}" class="peer sr-only" {% if field.value|stringformat:"s" == value|stringformat:"s" or forloop.first and not field.value %}checked{% endif %}>
+            <span class="block rounded-xl px-1 py-2 text-center text-[10px] font-extrabold text-slate-500 transition peer-checked:bg-deep peer-checked:text-cream-100 peer-focus-visible:ring-2 peer-focus-visible:ring-champagne-400">{{ text }}</span>
+        </label>
+        {% endfor %}
+    </div>
+    {{ field.errors }}
+</div>

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-6 lg:px-8 lg:py-12">
+    <div class="bg-white rounded-3xl shadow-xl border border-emerald-100/60 p-6 md:p-10">
+        <div class="flex items-center justify-between mb-6">
+            <h1 class="font-extrabold text-emerald-950 text-lg lg:text-xl">Doa &amp; Dzikir Masjid</h1>
+            <a href="{% url 'portal:doa_add' %}" class="inline-flex items-center gap-2 py-2 px-4 rounded-xl bg-emerald-950 text-champagne-300 font-bold text-sm hover:bg-emerald-900">+ Tambah Doa</a>
+        </div>
+        <div class="space-y-3">
+            {% for item in items %}
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-emerald-50/40">
+                <div class="font-semibold text-emerald-950">{{ item.judul }} <span class="text-[10px] uppercase text-slate-400">{{ item.get_kategori_display }}</span></div>
+                {% if item.arab %}<div class="font-arabic text-right text-emerald-900 mt-1 dir-rtl">{{ item.arab|truncatewords:20 }}</div>{% endif %}
+                <div class="text-xs text-slate-500 mt-1">{{ item.arti|truncatewords:20 }}</div>
+            </div>
+            {% empty %}
+            <p class="text-sm text-slate-500">Belum ada doa/dzikir khusus masjid ini.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

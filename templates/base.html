@@ -1,0 +1,186 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{% block title %}{{ title|default:"Masjid ku" }}{% endblock %}</title>
+    <style>html,body{background:#f7f5ef;margin:0}
+    .sidenav-link{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;font-size:13px;font-weight:700;color:#5b6b64;transition:.15s}
+    .sidenav-link:hover{background:#eef3ef;color:#042f24}
+    .sidenav-link.active{background:#042f24;color:#F3E7C4;box-shadow:0 8px 18px -10px rgba(4,47,36,.6)}
+    .sidenav-link i{width:18px;text-align:center;font-size:13px}
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vanilla-calendar-pro@3.4.3/styles/index.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vanilla-calendar-pro@3.4.3/styles/themes/light.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vanilla-calendar-pro@3.4.3/styles/time.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <noscript>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vanilla-calendar-pro@3.4.3/styles/index.css">
+    </noscript>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#042F24">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Masjid ku">
+    <link rel="icon" href="{% static 'icons/icon-192.png' %}" type="image/png">
+    <link rel="apple-touch-icon" href="{% static 'icons/icon-192.png' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="flex min-h-full flex-col bg-ivory text-slate-800 antialiased">
+
+<div id="nav-progress" aria-hidden="true" style="position:fixed;top:0;left:0;height:3px;width:0;z-index:9999;background:linear-gradient(90deg,#D4AF37,#F3E7C4);transition:width .25s ease,opacity .3s ease;opacity:0;pointer-events:none"></div>
+{% if user.is_authenticated %}
+<header class="sticky top-0 z-40 bg-emerald-950 text-champagne-100 shadow-lg">
+    <div class="mx-auto w-full max-w-6xl px-4">
+        <div class="flex h-14 items-center justify-between gap-2">
+            <a href="{% url 'dashboard:home' %}" class="min-w-0">
+                <span class="block truncate text-base font-extrabold leading-tight lg:text-xl">{{ active_masjid.nama|default:"Masjid ku" }}</span>
+            </a>
+            <div class="flex items-center gap-1">
+                <a href="{% url 'notifications:center' %}" class="relative grid h-10 w-10 place-items-center rounded-full text-champagne-100 transition hover:bg-white/10" aria-label="Notifikasi">
+                    <i class="fa-regular fa-bell text-base"></i>
+                    {% if unread_notifications %}<span class="absolute right-1.5 top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-champagne-400 px-1 text-[9px] font-extrabold text-emerald-950">{{ unread_notifications }}</span>{% endif %}
+                </a>
+                <a href="{% url 'accounts:account' %}" class="grid h-9 w-9 place-items-center rounded-full bg-champagne-400 text-xs font-extrabold text-emerald-950" aria-label="Akun saya">
+                    {{ user.nama|default:user.email|first|upper }}
+                </a>
+            </div>
+        </div>
+    </div>
+</header>
+{% else %}
+<header class="bg-emerald-950 text-champagne-100">
+    <div class="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4">
+        <a href="{% url 'accounts:landing' %}" class="flex items-center gap-2 font-extrabold">
+            <span class="grid h-8 w-8 place-items-center rounded-xl bg-champagne-400 text-emerald-950"><i class="fa-solid fa-mosque text-xs"></i></span>
+            Masjid ku
+        </a>
+        <a href="{% url 'accounts:login' %}" class="rounded-xl bg-champagne-400 px-4 py-2 text-xs font-extrabold text-emerald-950">Masuk</a>
+    </div>
+</header>
+{% endif %}
+
+<div class="mx-auto flex w-full max-w-[1400px] flex-1 gap-0 lg:gap-6 lg:px-6">
+{% if user.is_authenticated %}
+{# ================= SIDEBAR DESKTOP ================= #}
+<aside class="hidden w-60 shrink-0 lg:block">
+    <div class="sticky top-20 py-6">
+        <div class="mb-5 flex items-center gap-2.5 px-2">
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-deep text-champagne-300 shadow"><i class="fa-solid fa-mosque"></i></span>
+            <div class="min-w-0">
+                <p class="truncate text-sm font-extrabold leading-tight text-deep">{{ active_masjid.nama|default:"Masjid ku" }}</p>
+                <p class="truncate text-[10px] font-semibold text-slate-400">{% if is_platform_admin %}Superadmin Platform{% else %}{{ active_membership.get_peran_display|default:"Pengurus" }}{% endif %}</p>
+            </div>
+        </div>
+        <nav class="space-y-1">
+            <a href="{% url 'dashboard:home' %}" class="sidenav-link {% if request.resolver_match.namespace == 'dashboard' %}active{% endif %}"><i class="fa-solid fa-gauge-high"></i>Dashboard</a>
+            {% if nav.ibadah %}
+            <a href="{% url 'worship:dashboard' %}" class="sidenav-link {% if request.resolver_match.namespace == 'worship' %}active{% endif %}"><i class="fa-solid fa-kaaba"></i>Ibadah</a>
+            {% endif %}
+            {% if nav.keuangan %}
+            <a href="{% url 'finance:index' %}" class="sidenav-link {% if request.resolver_match.url_name == 'index' or request.resolver_match.namespace == 'finance_wakaf' %}active{% endif %}"><i class="fa-solid fa-wallet"></i>Keuangan</a>
+            {% endif %}
+            {% if nav.astronomi %}
+            <a href="{% url 'astronomy:dashboard' %}" class="sidenav-link {% if request.resolver_match.namespace == 'astronomy' %}active{% endif %}"><i class="fa-solid fa-mountain-sun"></i>Astronomi</a>
+            {% endif %}
+            <a href="{% url 'notifications:center' %}" class="sidenav-link {% if request.resolver_match.namespace == 'notifications' %}active{% endif %}"><i class="fa-regular fa-bell"></i>Notifikasi{% if unread_notifications %}<span class="ml-auto rounded-full bg-champagne-400 px-1.5 text-[9px] font-extrabold text-deep">{{ unread_notifications }}</span>{% endif %}</a>
+            <a href="{% url 'accounts:account' %}" class="sidenav-link {% if request.resolver_match.namespace == 'accounts' %}active{% endif %}"><i class="fa-regular fa-user"></i>Akun</a>
+            {% if is_platform_admin %}
+            <a href="{% url 'platforms:dashboard' %}" class="sidenav-link {% if request.resolver_match.namespace == 'platforms' %}active{% endif %}"><i class="fa-solid fa-shield-halved"></i>Platform</a>
+            {% endif %}
+        </nav>
+    </div>
+</aside>
+{% endif %}
+
+<main class="{% block main_class %}w-full min-w-0 flex-1 px-4 py-4 md:py-8 lg:px-0 lg:py-6 {% if user.is_authenticated %}pb-28 lg:pb-8{% endif %}{% endblock %}">
+    <div id="offline-indicator" class="mb-4 hidden rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">
+        Anda sedang offline. Data yang ditampilkan mungkin tidak terbaru.
+    </div>
+    {% if messages %}
+        <div class="mb-4 space-y-2">
+            {% for message in messages %}
+            <div class="flex items-start gap-2.5 rounded-xl px-4 py-3 text-sm font-semibold {% if message.tags == 'error' %}border border-rose-200 bg-rose-50 text-rose-900{% elif message.tags == 'warning' %}border border-amber-200 bg-amber-50 text-amber-900{% elif message.tags == 'info' %}border border-sky-200 bg-sky-50 text-sky-900{% else %}border border-emerald-200 bg-emerald-50 text-emerald-900{% endif %}">
+                <i class="fa-solid {% if message.tags == 'error' %}fa-circle-exclamation{% elif message.tags == 'warning' %}fa-triangle-exclamation{% elif message.tags == 'info' %}fa-circle-info{% else %}fa-circle-check{% endif %} mt-0.5"></i>
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+</main>
+</div>
+
+{% if user.is_authenticated %}
+<nav class="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur md:hidden" aria-label="Navigasi utama">
+    <div class="flex items-stretch px-1">
+        <a href="{% url 'dashboard:home' %}" class="flex flex-1 flex-col items-center gap-1 py-2.5 text-[10px] font-bold {% if request.resolver_match.namespace == 'dashboard' %}text-emerald-950{% else %}text-slate-500{% endif %}">
+            <i class="fa-solid fa-house text-base"></i><span>Dashboard</span>
+        </a>
+        {% if nav.ibadah %}
+        <a href="{% url 'worship:dashboard' %}" class="flex flex-1 flex-col items-center gap-1 py-2.5 text-[10px] font-bold {% if request.resolver_match.namespace == 'worship' %}text-emerald-950{% else %}text-slate-500{% endif %}">
+            <i class="fa-solid fa-kaaba text-base"></i><span>Ibadah</span>
+        </a>
+        {% endif %}
+        {% if nav.keuangan %}
+        <a href="{% url 'finance:index' %}" class="flex flex-1 flex-col items-center gap-1 py-2.5 text-[10px] font-bold {% if request.resolver_match.url_name == 'index' or request.resolver_match.namespace == 'finance_wakaf' %}text-emerald-950{% else %}text-slate-500{% endif %}">
+            <i class="fa-solid fa-wallet text-base"></i><span>Keuangan</span>
+        </a>
+        {% endif %}
+        {% if nav.astronomi %}
+        <a href="{% url 'astronomy:dashboard' %}" class="flex flex-1 flex-col items-center gap-1 py-2.5 text-[10px] font-bold {% if request.resolver_match.namespace == 'astronomy' %}text-emerald-950{% else %}text-slate-500{% endif %}">
+            <i class="fa-solid fa-mountain-sun text-base"></i><span>Astronomi</span>
+        </a>
+        {% endif %}
+        <a href="{% url 'accounts:account' %}" class="flex flex-1 flex-col items-center gap-1 py-2.5 text-[10px] font-bold {% if request.resolver_match.namespace == 'accounts' %}text-emerald-950{% else %}text-slate-500{% endif %}">
+            <i class="fa-regular fa-user text-base"></i><span>Akun</span>
+        </a>
+    </div>
+</nav>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/vanilla-calendar-pro@3.4.3/index.min.js" defer></script>
+<script src="{% static 'js/app.js' %}" defer></script>
+<script>
+(function () {
+    var bar = document.getElementById('nav-progress');
+    if (!bar) return;
+
+    function show() {
+        bar.style.opacity = '1';
+        bar.style.width = '15%';
+        setTimeout(function () { bar.style.width = '70%'; }, 120);
+    }
+    function done() {
+        bar.style.width = '100%';
+        setTimeout(function () { bar.style.opacity = '0'; }, 220);
+        setTimeout(function () { bar.style.width = '0'; }, 700);
+    }
+
+    document.addEventListener('click', function (ev) {
+        var a = ev.target.closest ? ev.target.closest('a[href]') : null;
+        if (!a) return;
+        var href = a.getAttribute('href');
+        if (!href || href.charAt(0) === '#' || href.indexOf('javascript:') === 0) return;
+        if (a.target && a.target !== '_self') return;
+        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
+        if (a.hasAttribute('download')) return;
+        if (href.indexOf(location.origin) !== 0 && href.charAt(0) !== '/') return;
+        show();
+    }, true);
+
+    document.addEventListener('submit', show, true);
+    window.addEventListener('pageshow', function (ev) { if (ev.persisted) done(); else done(); });
+    window.addEventListener('beforeunload', function () { bar.style.opacity = '1'; bar.style.width = '85%'; });
+})();
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

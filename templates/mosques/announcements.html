@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-6 lg:px-8 lg:py-12">
+    <div class="bg-white rounded-3xl shadow-xl border border-emerald-100/60 p-6 md:p-10">
+        <div class="flex items-center justify-between mb-6">
+            <h1 class="font-extrabold text-emerald-950 text-lg lg:text-xl">Pengumuman</h1>
+            {% if perms.mosque.announcements.edit %}
+            <a href="{% url 'mosques:announcements_add' masjid.slug %}" class="inline-flex items-center gap-2 py-2 px-4 rounded-xl bg-emerald-950 text-champagne-300 font-bold text-sm hover:bg-emerald-900">+ Pengumuman</a>
+            {% endif %}
+        </div>
+        <div class="space-y-3">
+            {% for a in pengumuman %}
+            <div class="p-4 rounded-xl bg-emerald-50/40 border border-emerald-100">
+                <div class="flex items-center justify-between">
+                    <div class="font-semibold text-emerald-950">{{ a.judul }}</div>
+                    <span class="text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">{{ a.get_status_display }}</span>
+                </div>
+                <div class="text-sm text-slate-600 mt-1">{{ a.isi|truncatewords:40 }}</div>
+                <div class="text-xs text-slate-400 mt-1">{{ a.created_at|date:"d M Y H:i" }}</div>
+            </div>
+            {% empty %}
+            <p class="text-sm text-slate-500">Belum ada pengumuman.</p>
+            {% endfor %}
+        </div>
+        <p class="mt-6 text-xs text-slate-500"><a href="{% url 'mosques:detail' masjid.slug %}" class="text-emerald-900 font-bold underline">Kembali</a></p>
+    </div>
+</div>
+{% endblock %}

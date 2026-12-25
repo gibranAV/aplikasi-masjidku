@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Pengaturan {{ masjid.nama }} &middot; Superadmin{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+    <header class="mb-5 flex items-center gap-3">
+        <a href="{% url 'platforms:mosque_detail' masjid.pk %}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+        <div class="min-w-0 flex-1">
+            <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-champagne-600">Superadmin &middot; Masjid</p>
+            <h1 class="text-2xl font-extrabold tracking-tight text-deep">Pengaturan Masjid</h1>
+            <p class="truncate text-sm font-medium text-slate-500">{{ masjid.nama }}</p>
+        </div>
+        <form method="post" action="{% url 'platforms:mosque_toggle' masjid.pk %}">
+            {% csrf_token %}
+            <button class="rounded-xl px-3 py-2 text-[11px] font-extrabold {% if masjid.status == 'aktif' %}bg-rose-50 text-rose-700 border border-rose-200{% else %}bg-emerald-50 text-emerald-700 border border-emerald-200{% endif %}">
+                {% if masjid.status == 'aktif' %}<i class="fa-solid fa-ban mr-1"></i>Suspend{% else %}<i class="fa-solid fa-circle-check mr-1"></i>Aktifkan{% endif %}
+            </button>
+        </form>
+    </header>
+
+    {% if messages %}
+    <div class="mb-4 space-y-1.5">
+        {% for m in messages %}
+        <div class="rounded-xl {% if m.tags == 'error' %}bg-rose-50 border-rose-200 text-rose-800{% else %}bg-emerald-50 border-emerald-200 text-emerald-800{% endif %} border px-3 py-2 text-xs font-bold">{{ m }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="space-y-3">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <section class="rounded-[24px] bg-white p-4 shadow-sm">
+            <h2 class="mb-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-mosque mr-1 text-champagne-500"></i>Identitas</h2>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label class="block sm:col-span-2"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Nama Masjid</span>{{ form.nama }}<span class="text-rose-600 text-[11px]">{{ form.nama.errors }}</span></label>
+                <label class="block"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Slug (URL)</span>{{ form.slug }}<span class="text-rose-600 text-[11px]">{{ form.slug.errors }}</span></label>
+                <label class="block"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Provinsi</span>{{ form.provinsi }}</label>
+                <label class="block"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Kota/Kabupaten</span>{{ form.kota }}</label>
+                <label class="block"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Kecamatan</span>{{ form.kecamatan }}</label>
+                <label class="block sm:col-span-2"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Alamat</span>{{ form.alamat }}</label>
+            </div>
+        </section>
+
+        <section class="rounded-[24px] bg-white p-4 shadow-sm">
+            <h2 class="mb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-location-dot mr-1 text-champagne-500"></i>Koordinat &amp; Zona Waktu</h2>
+            <p class="mb-3 text-[10.5px] font-medium text-champagne-600">Dipakai menghitung jadwal sholat &amp; arah kiblat masjid ini. Wajib diisi.</p>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <label class="block"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Latitude</span>{{ form.lat }}<span class="text-rose-600 text-[11px]">{{ form.lat.errors }}</span></label>
+                <label class="block"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Longitude</span>{{ form.lng }}<span class="text-rose-600 text-[11px]">{{ form.lng.errors }}</span></label>
+                <label class="block"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Zona Waktu</span>{{ form.zona_waktu }}</label>
+            </div>
+        </section>
+
+        <section class="rounded-[24px] bg-white p-4 shadow-sm">
+            <h2 class="mb-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-address-book mr-1 text-champagne-500"></i>Kontak &amp; Lainnya</h2>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label class="block"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Telepon</span>{{ form.telepon }}</label>
+                <label class="block"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">WhatsApp</span>{{ form.whatsapp }}</label>
+                <label class="block sm:col-span-2"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Email</span>{{ form.email }}</label>
+                <label class="block"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Kapasitas</span>{{ form.kapasitas }}</label>
+            </div>
+        </section>
+
+        <button type="submit" class="w-full rounded-2xl bg-deep py-3.5 text-sm font-extrabold text-cream-100"><i class="fa-solid fa-floppy-disk mr-1.5"></i>Simpan Pengaturan Masjid</button>
+    </form>
+
+    <div class="mt-4 flex flex-wrap gap-2">
+        <a href="{% url 'platforms:mosque_admins' masjid.pk %}" class="flex-1 rounded-2xl bg-white py-3 text-center text-xs font-extrabold text-deep shadow-sm"><i class="fa-solid fa-user-shield mr-1 text-champagne-600"></i>Kelola Admin</a>
+        <a href="{% url 'platforms:mosque_detail' masjid.pk %}" class="flex-1 rounded-2xl bg-white py-3 text-center text-xs font-extrabold text-deep shadow-sm"><i class="fa-solid fa-chart-simple mr-1 text-champagne-600"></i>Ringkasan</a>
+    </div>
+</div>
+{% endblock %}

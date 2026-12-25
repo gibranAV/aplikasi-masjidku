@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% block title %}{% if objek %}Ubah{% else %}Tambah{% endif %} Naskah Khutbah{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-5xl">
+    <form method="post" enctype="multipart/form-data" action="{% if objek %}{% url 'worship:khutbah_edit' objek.pk %}{% else %}{% url 'worship:khutbah_add' %}{% endif %}" id="edForm" class="space-y-3">
+        {% csrf_token %}
+        <input type="hidden" name="blocks_json" id="blocksJson" value="">
+        {{ form.non_field_errors }}
+
+        <header class="flex items-center gap-3">
+            <a href="{% url 'worship:khutbah_editor_list' %}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+            <div class="min-w-0 flex-1">
+                <h1 class="text-lg font-extrabold leading-tight text-deep">{% if objek %}Ubah{% else %}Tambah{% endif %} Naskah Khutbah</h1>
+                <p class="truncate text-[11px] font-medium text-slate-500">{{ masjid.nama }}</p>
+            </div>
+            <button type="button" id="btnPreview" class="btn-imam-ghost lg:hidden"><i class="fa-solid fa-eye"></i> Pratinjau</button>
+            <button type="submit" class="btn-imam"><i class="fa-solid fa-floppy-disk"></i> Simpan</button>
+        </header>
+
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-5">
+            <div class="space-y-3 lg:col-span-3">
+                <section class="x-card p-4">
+                    <h2 class="mb-3 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-circle-info text-champagne-500"></i> Informasi Khutbah</h2>
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        {% include "partials/form_field.html" with field=form.judul label="Judul" wrapper_class="sm:col-span-2" %}
+                        {% include "partials/form_field.html" with field=form.penyusun label="Penyusun / Khotib" %}
+                        {% include "partials/form_field.html" with field=form.tanggal label="Tanggal" %}
+                        {% include "partials/form_field.html" with field=form.kategori label="Kategori Khutbah" wrapper_class="sm:col-span-2" %}
+                    </div>
+                </section>
+
+                <section class="x-card p-4">
+                    <div class="mb-3 flex items-center justify-between gap-2">
+                        <h2 class="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-align-left text-champagne-500"></i> Isi Naskah</h2>
+                        <button type="button" id="btnTemplate" class="btn-imam-soft" style="padding:6px 9px;font-size:10px"><i class="fa-solid fa-wand-magic-sparkles"></i> Kerangka Jumat</button>
+                    </div>
+                    <div class="ed-toolbar" id="toolbar">
+                        <button type="button" class="ed-tool" data-add="ar"><i class="fa-solid fa-language"></i> Teks Arab</button>
+                        <button type="button" class="ed-tool" data-add="id"><i class="fa-solid fa-align-left"></i> Teks Indonesia</button>
+                        <button type="button" class="ed-tool" data-add="ayat"><i class="fa-solid fa-book-quran"></i> Ayat + Terjemah</button>
+                        <button type="button" class="ed-tool" data-add="h"><i class="fa-solid fa-heading"></i> Judul Bagian</button>
+                    </div>
+                    <div class="mt-3 space-y-2.5" id="blocks"></div>
+                    <div id="empty" class="ed-empty mt-3" style="display:none">Belum ada blok. Pilih tombol di atas untuk menambah teks, atau klik <b>Kerangka Jumat</b> untuk memulai dari struktur baku.</div>
+                </section>
+
+                <section class="x-card p-4">
+                    <h2 class="mb-3 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-paperclip text-champagne-500"></i> Lampiran &amp; Status</h2>
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        {% include "partials/form_field.html" with field=form.lampiran label="Lampiran (opsional)" %}
+                        <div>
+                            <span class="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Status</span>
+                            <div class="segbtn w-full" style="width:100%">
+                                <button type="button" data-status="draft" class="{% if not objek or objek.status == 'draft' %}on{% endif %}" style="flex:1">Draft</button>
+                                <button type="button" data-status="terbit" class="{% if objek and objek.status == 'terbit' %}on{% endif %}" style="flex:1">Terbit</button>
+                            </div>
+                            <input type="hidden" name="status" id="statusInput" value="{% if objek %}{{ objek.status }}{% else %}draft{% endif %}">
+                            {{ form.status.errors }}
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <aside id="previewPane" class="hidden lg:block lg:col-span-2">
+                <div class="sticky top-20">
+                    <div class="mb-2 flex items-center justify-between">
+                        <h2 class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Tema Khutbah</h2>
+                        <span class="imam-pill bg-white text-emerald-800">ringkasan</span>
+                    </div>
+                    <div class="x-card kh-card" style="cursor:default">
+                        <div class="kh-inner">
+                            <div class="kh-top">
+                                <span class="kh-kicker"><i class="fa-solid fa-mosque"></i><span id="pvKategori">Khutbah Jum'at</span></span>
+                            </div>
+                            <h3 class="kh-title" id="pvJudul">Judul khutbah</h3>
+                            <div class="kh-meta">
+                                <span class="kh-person"><span class="kh-av" id="pvInisial">U</span><span id="pvPenyusun">Penyusun</span></span>
+                                <span><i class="fa-regular fa-calendar mr-1"></i><span id="pvTanggal">tanggal</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </form>
+</div>
+{{ blocks|json_script:"blocks-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var initial = JSON.parse(document.getElementById('blocks-data').textContent || '[]');
+    var state = { blocks: initial || [] };
+
+    var TYPE = {
+        ar: { label: 'Teks Arab', icon: 'fa-language', cls: 'blk-ar' },
+        id: { label: 'Teks Indonesia', icon: 'fa-align-left', cls: 'blk-id' },
+        h: { label: 'Judul Bagian', icon: 'fa-heading', cls: 'blk-h' },
+        ayat: { label: 'Ayat + Terjemah', icon: 'fa-book-quran', cls: 'blk-ayat' }
+    };
+
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+
+    function renderEditor() {
+        var box = document.getElementById('blocks');
+        box.innerHTML = '';
+        state.blocks.forEach(function (b, i) {
+            if (!TYPE[b.t]) return;
+            var t = TYPE[b.t];
+            var el = document.createElement('div');
+            el.className = 'blk ' + t.cls;
+            var head = '<div class="blk-head"><span class="blk-type"><i class="fa-solid ' + t.icon + '"></i>' + t.label + '</span>'
+                + '<span class="blk-tools">'
+                + '<button type="button" data-act="up" data-i="' + i + '" title="Naik"><i class="fa-solid fa-arrow-up"></i></button>'
+                + '<button type="button" data-act="down" data-i="' + i + '" title="Turun"><i class="fa-solid fa-arrow-down"></i></button>'
+                + '<button type="button" data-act="del" data-i="' + i + '" title="Hapus"><i class="fa-solid fa-trash"></i></button>'
+                + '</span></div>';
+            var inner = '';
+            if (b.t === 'ar') {
+                inner = '<textarea class="ar" rows="3" data-field="text" data-i="' + i + '" dir="rtl" placeholder="اكتب النص العربي هنا...">' + esc(b.text) + '</textarea>';
+            } else if (b.t === 'id') {
+                inner = '<textarea class="id" rows="3" data-field="text" data-i="' + i + '" placeholder="Tulis isi khutbah dalam bahasa Indonesia...">' + esc(b.text) + '</textarea>';
+            } else if (b.t === 'h') {
+                inner = '<textarea class="h" rows="1" data-field="text" data-i="' + i + '" placeholder="Judul bagian, mis. Khutbah Kedua">' + esc(b.text) + '</textarea>';
+            } else if (b.t === 'ayat') {
+                inner = '<textarea class="ar" rows="3" data-field="ar" data-i="' + i + '" dir="rtl" placeholder="نص الآية الكريمة">' + esc(b.ar) + '</textarea>'
+                    + '<textarea class="id mt-2" rows="2" data-field="id" data-i="' + i + '" placeholder="Terjemahan ayat...">' + esc(b.id) + '</textarea>'
+                    + '<input class="ref" data-field="ref" data-i="' + i + '" value="' + esc(b.ref) + '" placeholder="Referensi, mis. QS. At-Taubah: 18">';
+            }
+            el.innerHTML = head + inner;
+            box.appendChild(el);
+        });
+        document.getElementById('empty').style.display = state.blocks.length ? 'none' : 'block';
+        renderPreview();
+    }
+
+    function renderPreview() {
+        var judulEl = document.getElementById('judul') || document.getElementById('id_judul');
+        var penyusunEl = document.getElementById('id_penyusun');
+        var tglEl = document.getElementById('id_tanggal');
+        var katEl = document.getElementById('id_kategori');
+        var judul = (judulEl && judulEl.value) || 'Judul khutbah';
+        var penyusun = (penyusunEl && penyusunEl.value) || 'Penyusun';
+        var tgl = (tglEl && tglEl.value) || '';
+        var kat = (katEl && katEl.value) || 'jumat';
+
+        document.getElementById('pvJudul').textContent = judul;
+        document.getElementById('pvPenyusun').textContent = penyusun;
+        document.getElementById('pvInisial').textContent = (penyusun.trim()[0] || 'U').toUpperCase();
+        document.getElementById('pvKategori').textContent = ({ jumat: "Khutbah Jum'at", ied: 'Khutbah Ied', lainnya: 'Lainnya' })[kat] || 'Khutbah';
+        var tglElOut = document.getElementById('pvTanggal');
+        if (tgl) {
+            var d = new Date(tgl + 'T00:00:00');
+            var bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            tglElOut.textContent = d.getDate() + ' ' + bulan[d.getMonth()] + ' ' + d.getFullYear();
+        } else {
+            tglElOut.textContent = 'tanggal';
+        }
+        document.getElementById('blocksJson').value = JSON.stringify(state.blocks);
+    }
+
+    document.getElementById('toolbar').addEventListener('click', function (ev) {
+        var b = ev.target.closest('[data-add]');
+        if (!b) return;
+        var t = b.dataset.add;
+        if (t === 'ar') state.blocks.push({ t: 'ar', text: '' });
+        else if (t === 'id') state.blocks.push({ t: 'id', text: '' });
+        else if (t === 'h') state.blocks.push({ t: 'h', text: '' });
+        else if (t === 'ayat') state.blocks.push({ t: 'ayat', ar: '', id: '', ref: '' });
+        renderEditor();
+    });
+
+    document.getElementById('blocks').addEventListener('click', function (ev) {
+        var b = ev.target.closest('[data-act]');
+        if (!b) return;
+        var i = parseInt(b.dataset.i, 10);
+        var act = b.dataset.act;
+        if (act === 'del') state.blocks.splice(i, 1);
+        if (act === 'up' && i > 0) { var x = state.blocks.splice(i, 1)[0]; state.blocks.splice(i - 1, 0, x); }
+        if (act === 'down' && i < state.blocks.length - 1) { var y = state.blocks.splice(i, 1)[0]; state.blocks.splice(i + 1, 0, y); }
+        renderEditor();
+    });
+
+    document.getElementById('blocks').addEventListener('input', function (ev) {
+        var el = ev.target;
+        if (!el.dataset.field) return;
+        var i = parseInt(el.dataset.i, 10);
+        var f = el.dataset.field;
+        if (state.blocks[i]) {
+            state.blocks[i][f] = el.value;
+            renderPreview();
+        }
+    });
+
+    ['id_judul', 'id_penyusun', 'id_tanggal'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener('input', renderPreview);
+    });
+
+    document.querySelectorAll('[data-status]').forEach(function (b) {
+        b.addEventListener('click', function () {
+            document.getElementById('statusInput').value = b.dataset.status;
+            document.querySelectorAll('[data-status]').forEach(function (x) { x.classList.toggle('on', x.dataset.status === b.dataset.status); });
+        });
+    });
+
+    var tpl = [
+        { t: 'h', text: 'Khutbah Pertama' },
+        { t: 'ar', text: 'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ، وَالصَّلَاةُ وَالسَّلَامُ عَلَى أَشْرَفِ الْأَنْبِيَاءِ وَالْمُرْسَلِينَ، أَمَّا بَعْدُ.' },
+        { t: 'id', text: 'Alhamdulillah, segala puji bagi Allah Rabb semesta alam. Shalawat dan salam semoga tercurah kepada Nabi Muhammad ﷺ. Amma ba\u2019du.' },
+        { t: 'id', text: 'Para hadirin jamaah Jumat yang dirahmati Allah, marilah kita senantiasa meningkatkan ketakwaan kepada Allah.' },
+        { t: 'h', text: 'Isi Khutbah' },
+        { t: 'ayat', ar: 'إِنَّمَا يَعْمُرُ مَسَاجِدَ اللَّهِ مَنْ آمَنَ بِاللَّهِ وَالْيَوْمِ الْآخِرِ', id: 'Sesungguhnya yang memakmurkan masjid-masjid Allah hanyalah orang-orang yang beriman kepada Allah dan hari kemudian.', ref: 'QS. At-Taubah: 18' },
+        { t: 'id', text: 'Tuliskan penjelasan dan pesan utama khutbah di sini.' },
+        { t: 'h', text: 'Khutbah Kedua' },
+        { t: 'ar', text: 'اللَّهُمَّ اغْفِرْ لِلْمُسْلِمِينَ وَالْمُسْلِمَاتِ، وَالْمُؤْمِنِينَ وَالْمُؤْمِنَاتِ، الْأَحْيَاءِ مِنْهُمْ وَالْأَمْوَاتِ.' },
+        { t: 'id', text: 'Ya Allah, ampunilah seluruh kaum muslimin dan muslimat, baik yang masih hidup maupun yang telah wafat. Aamiin.' }
+    ];
+    var btnTpl = document.getElementById('btnTemplate');
+    if (btnTpl) btnTpl.addEventListener('click', function () {
+        if (state.blocks.length && !confirm('Ganti isi naskah dengan kerangka baku Khutbah Jumat?')) return;
+        state.blocks = JSON.parse(JSON.stringify(tpl));
+        renderEditor();
+    });
+
+    var btnPreview = document.getElementById('btnPreview');
+    if (btnPreview) btnPreview.addEventListener('click', function () {
+        document.getElementById('previewPane').classList.toggle('hidden');
+    });
+
+    document.getElementById('edForm').addEventListener('submit', function () {
+        document.getElementById('blocksJson').value = JSON.stringify(state.blocks);
+    });
+
+    renderEditor();
+})();
+</script>
+{% endblock %}

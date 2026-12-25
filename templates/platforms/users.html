@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Pengguna &middot; Superadmin{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-5xl">
+    <header class="mb-5">
+        <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-champagne-600">Superadmin &middot; Platform</p>
+        <h1 class="text-2xl font-extrabold tracking-tight text-deep">Pengguna Platform</h1>
+        <p class="text-sm font-medium text-slate-500">Buat akun pengurus/petugas beserta email &amp; sandi; jamaah mendaftar mandiri (read-only).</p>
+    </header>
+
+    <section class="mb-4 rounded-[24px] bg-white p-4 shadow-sm md:p-5">
+        <h2 class="mb-3 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-user-plus text-champagne-500"></i>Buat Akun Pengurus / Petugas</h2>
+        <form method="post" action="{% url 'platforms:user_create' %}" class="grid grid-cols-1 gap-3 md:grid-cols-6">
+            {% csrf_token %}
+            <label class="block md:col-span-3"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Nama Lengkap</span><input type="text" name="nama" class="w-full rounded-xl border border-slate-200 bg-sage-50 px-3 py-2.5 text-sm font-medium text-deep outline-none focus:border-emerald-400 focus:bg-white" required></label>
+            <label class="block md:col-span-3"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Email (Username)</span><input type="email" name="email" class="w-full rounded-xl border border-slate-200 bg-sage-50 px-3 py-2.5 text-sm font-medium text-deep outline-none focus:border-emerald-400 focus:bg-white" required autocomplete="off"></label>
+            <label class="block md:col-span-3"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Masjid</span>
+                <select name="masjid" class="w-full rounded-xl border border-slate-200 bg-sage-50 px-3 py-2.5 text-sm font-bold text-deep outline-none focus:border-emerald-400 focus:bg-white" required>
+                    {% for m in form.masjid.field.queryset %}<option value="{{ m.pk }}">{{ m.nama }}</option>{% endfor %}
+                </select>
+            </label>
+            <label class="block md:col-span-3"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Peran</span>
+                <select name="peran" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-bold text-deep outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100" required>
+                    {% for group, opts in form.fields.peran.choices %}
+                    <optgroup label="{{ group }}">
+                        {% for val, label in opts %}<option value="{{ val }}">{{ label }}</option>{% endfor %}
+                    </optgroup>
+                    {% endfor %}
+                </select>
+            </label>
+            <label class="block md:col-span-3"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Kata Sandi</span><input type="password" name="password1" class="w-full rounded-xl border border-slate-200 bg-sage-50 px-3 py-2.5 text-sm font-medium text-deep outline-none focus:border-emerald-400 focus:bg-white" required minlength="8" autocomplete="new-password"></label>
+            <label class="block md:col-span-3"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Ulangi Sandi</span><input type="password" name="password2" class="w-full rounded-xl border border-slate-200 bg-sage-50 px-3 py-2.5 text-sm font-medium text-deep outline-none focus:border-emerald-400 focus:bg-white" required minlength="8" autocomplete="new-password"></label>
+            <div class="md:col-span-6 flex flex-wrap items-center justify-between gap-3 pt-1">
+                <label class="flex items-center gap-2 text-xs font-bold text-deep"><input type="checkbox" name="is_active" value="1" checked class="h-4 w-4 rounded"> Akun aktif</label>
+                <button class="rounded-2xl bg-deep px-4 py-2.5 text-xs font-extrabold text-cream-100 shadow-sm"><i class="fa-solid fa-plus mr-1"></i>Buat Akun</button>
+            </div>
+        </form>
+    </section>
+
+    <form method="get" class="relative mb-4">
+        <i class="fa-solid fa-magnifying-glass pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-400"></i>
+        <input type="text" name="q" value="{{ q }}" placeholder="Cari nama atau email..." class="input-with-icon w-full rounded-2xl border border-slate-200 bg-white py-2.5 pr-4 text-sm font-medium text-deep placeholder:text-slate-400 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none">
+    </form>
+
+    <div class="space-y-2">
+        {% for u in page %}
+        <div class="rounded-[18px] bg-white p-3.5 shadow-sm">
+            <div class="flex items-center gap-3">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sage-100 text-xs font-extrabold text-deep">{{ u.nama|first|upper }}</span>
+                <div class="min-w-0 flex-1">
+                    <p class="truncate text-xs font-extrabold text-deep">{{ u.nama }}</p>
+                    <p class="truncate text-[10.5px] font-medium text-slate-500">{{ u.email }}</p>
+                </div>
+                <span class="shrink-0 rounded-full bg-sage-50 px-2 py-1 text-[9px] font-bold text-slate-600">{{ u.jumlah_masjid }} masjid</span>
+                <span class="shrink-0 rounded-full px-2 py-1 text-[9px] font-extrabold {% if u.is_active %}bg-emerald-100 text-emerald-800{% else %}bg-rose-100 text-rose-700{% endif %}">{% if u.is_active %}Aktif{% else %}Nonaktif{% endif %}</span>
+            </div>
+            <div class="mt-2.5 flex flex-wrap items-center gap-2">
+                <form method="post" action="{% url 'platforms:user_set_password' u.pk %}" class="flex items-center gap-1.5">
+                    {% csrf_token %}
+                    <input type="password" name="password" placeholder="Sandi baru" class="w-32 rounded-lg border border-slate-200 bg-sage-50 px-2.5 py-1.5 text-xs font-medium outline-none focus:border-emerald-400 focus:bg-white" required minlength="8" autocomplete="new-password">
+                    <button class="rounded-lg bg-sage-50 px-2.5 py-1.5 text-[10px] font-extrabold text-deep"><i class="fa-solid fa-key mr-1"></i>Atur Sandi</button>
+                </form>
+                {% if u != user %}
+                <form method="post" action="{% url 'platforms:user_toggle' u.pk %}">
+                    {% csrf_token %}
+                    <button class="rounded-lg px-2.5 py-1.5 text-[10px] font-extrabold {% if u.is_active %}bg-rose-50 text-rose-700{% else %}bg-emerald-50 text-emerald-700{% endif %}">{% if u.is_active %}<i class="fa-solid fa-ban mr-1"></i>Nonaktifkan{% else %}<i class="fa-solid fa-circle-check mr-1"></i>Aktifkan{% endif %}</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="rounded-[22px] bg-white p-10 text-center shadow-sm">
+            <span class="mx-auto mb-2 grid h-12 w-12 place-items-center rounded-full bg-sage-50 text-slate-300"><i class="fa-solid fa-users text-lg"></i></span>
+            <p class="text-sm font-semibold text-slate-500">Tidak ada pengguna{% if q %} untuk "{{ q }}"{% endif %}.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if page.paginator.num_pages > 1 %}
+    <div class="mt-4 flex items-center justify-between">
+        <span class="text-[11px] font-semibold text-slate-500">Halaman {{ page.number }} dari {{ page.paginator.num_pages }}</span>
+        <div class="flex gap-2">
+            {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}{% if q %}&q={{ q }}{% endif %}" class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-deep">Sebelumnya</a>{% endif %}
+            {% if page.has_next %}<a href="?page={{ page.next_page_number }}{% if q %}&q={{ q }}{% endif %}" class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-deep">Berikutnya</a>{% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mx-auto max-w-4xl">
+    <header class="mb-4 flex items-center gap-3">
+        <a href="{% url 'worship:dashboard' %}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+        <div class="min-w-0 flex-1">
+            <h1 class="text-lg font-extrabold text-deep">Jadwal Petugas</h1>
+            <p class="truncate text-xs font-medium text-slate-500">{{ masjid.nama }} &middot; {{ tanggal|date:"l, j F Y" }}</p>
+        </div>
+        <a href="{% url 'worship:imam' %}?tab=kalender&tgl={{ tanggal|date:'Y-m-d' }}" class="inline-flex shrink-0 items-center gap-1.5 rounded-2xl bg-deep px-3.5 py-2.5 text-xs font-extrabold text-cream-100"><i class="fa-regular fa-calendar-days"></i> Kalender</a>
+    </header>
+
+    <div class="mb-3 rounded-2xl bg-cream-100 p-3.5 text-[11px] font-medium leading-relaxed text-champagne-600">
+        <i class="fa-solid fa-circle-info mr-1"></i> Jadwal petugas diambil dari <b>Kalender Imam</b> (aturan jadwal tetap, Malam Jumat, rotasi Subuh, dan jadwal Jumat). Ubah aturan di tab <b>Aturan</b>, kelola badal/kehadiran di tab <b>Hari Ini</b>.
+    </div>
+
+    <div class="rounded-[24px] bg-white p-3 shadow-sm">
+        <div class="space-y-2">
+            {% for r in petugas %}
+            <div class="flex flex-wrap items-center gap-3 rounded-2xl bg-sage-50 p-3">
+                <div class="w-14 shrink-0 text-center">
+                    <p class="text-xs font-extrabold text-deep">{{ r.jam|time:"H:i"|default:"--:--" }}</p>
+                    <p class="text-[9px] font-bold uppercase tracking-wide text-slate-500">{{ r.waktu }}</p>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <p class="truncate text-xs font-extrabold text-deep">
+                        {% if r.jumat %}Shalat Jumat{% else %}{{ r.waktu }}{% endif %}
+                        <span class="ml-1 rounded-full bg-white px-2 py-0.5 text-[8px] font-extrabold text-champagne-600">{{ r.sumber }}</span>
+                    </p>
+                    {% if r.jumat %}
+                    <p class="truncate text-[11px] font-medium text-slate-500">Khotib <b class="text-deep">{{ r.khotib.nama|default:"-" }}</b> &middot; Imam <b class="text-deep">{{ r.imam.nama|default:"-" }}</b> &middot; Muadzin <b class="text-deep">{{ r.muadzin.nama|default:"-" }}</b></p>
+                    {% else %}
+                    <p class="truncate text-[11px] font-medium text-slate-500">
+                        {% if r.imam %}{{ r.imam.nama }}{% else %}Belum diatur{% endif %}
+                        {% if r.nonaktif %}<span class="text-rose-700">(petugas nonaktif: {{ r.nonaktif }})</span>{% endif %}
+                    </p>
+                    {% endif %}
+                </div>
+                <span class="shrink-0 rounded-full px-2 py-0.5 text-[9px] font-extrabold uppercase {% if r.status == 'hadir' %}bg-emerald-100 text-emerald-800{% elif r.status == 'digantikan' or r.status == 'darurat' %}bg-amber-100 text-amber-800{% elif r.status == 'menunggu_badal' %}bg-amber-50 text-amber-800{% else %}bg-slate-100 text-slate-500{% endif %}">
+                    {% if r.status == 'hadir' %}Hadir{% elif r.status == 'digantikan' %}Digantikan{% elif r.status == 'darurat' %}Darurat{% elif r.status == 'menunggu_badal' %}Menunggu Badal{% else %}Terjadwal{% endif %}
+                </span>
+            </div>
+            {% empty %}
+            <p class="rounded-2xl bg-sage-50 p-5 text-center text-xs font-medium text-slate-500">Belum ada jadwal petugas.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

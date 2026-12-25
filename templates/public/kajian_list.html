@@ -1,0 +1,33 @@
+{% extends "public/base.html" %}
+{% block title %}Kajian &mdash; {{ masjid.nama }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-4xl">
+    <h1 class="text-2xl md:text-3xl font-extrabold text-emerald-950 mb-1">Naskah Kajian</h1>
+    <div class="kh-tabs" role="tablist" aria-label="Kategori kajian">
+        <a href="?kategori=fiqih" class="{% if kategori == 'fiqih' %}on{% endif %}"><i class="fa-solid fa-scale-balanced"></i>Kajian Fiqih<span>{{ counts.fiqih }}</span></a>
+        <a href="?kategori=doa" class="{% if kategori == 'doa' %}on{% endif %}"><i class="fa-solid fa-hands-praying"></i>Do'a-Do'a<span>{{ counts.doa }}</span></a>
+        <a href="?kategori=lainnya" class="{% if kategori == 'lainnya' %}on{% endif %}"><i class="fa-solid fa-book-open"></i>Lainnya<span>{{ counts.lainnya }}</span></a>
+    </div>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {% for k in kajian %}
+        <a href="{% url 'mosques_public:kajian_detail' masjid.slug k.pk %}" class="kh-card bg-white" aria-label="Baca kajian {{ k.judul }}">
+            <div class="kh-inner">
+                <div class="kh-top">
+                    <span class="kh-kicker"><i class="fa-solid {% if k.kategori == 'fiqih' %}fa-scale-balanced{% elif k.kategori == 'doa' %}fa-hands-praying{% else %}fa-book-open{% endif %}"></i>{{ k.kategori_label }}</span>
+                    <span class="kh-read-hint">Baca <i class="fa-solid fa-arrow-right text-[9px]"></i></span>
+                </div>
+                <h3 class="kh-title">{{ k.judul }}</h3>
+                <div class="kh-meta">
+                    <span class="kh-person"><span class="kh-av">{{ k.pemateri|first|upper }}</span><span>{{ k.pemateri }}</span></span>
+                    <span><i class="fa-regular fa-calendar mr-1"></i>{{ k.mulai|date:"j M Y" }}</span>
+                    {% if k.lokasi %}<span><i class="fa-solid fa-location-dot mr-1"></i>{{ k.lokasi }}</span>{% endif %}
+                    <span><i class="fa-regular fa-clock mr-1"></i>{{ k.baca_menit }} menit baca</span>
+                </div>
+            </div>
+        </a>
+        {% empty %}
+        <p class="col-span-full text-center py-8 text-sm text-slate-500">Belum ada naskah kajian terbit pada kategori ini.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

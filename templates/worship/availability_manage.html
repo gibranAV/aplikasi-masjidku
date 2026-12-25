@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mx-auto max-w-md">
+    <header class="mb-4 flex items-center gap-3">
+        <a href="{% url 'worship:availability_list' %}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+        <div class="min-w-0 flex-1">
+            <h1 class="text-lg font-extrabold text-deep">Tangani Laporan</h1>
+            <p class="truncate text-xs font-medium text-slate-500">{{ masjid.nama }}</p>
+        </div>
+    </header>
+
+    <div class="rounded-[24px] bg-white p-4 md:p-6">
+        <div class="mb-4 rounded-2xl bg-sage-50 p-3.5">
+            <p class="text-xs font-extrabold text-deep">{{ report.officer.nama }}</p>
+            <p class="text-[11px] font-medium text-slate-500">{{ report.tanggal|date:"d M Y" }}{% if report.waktu %} &middot; {{ report.get_waktu_display }}{% endif %}</p>
+            <p class="mt-2 text-[11px] leading-relaxed text-slate-600"><span class="font-bold text-slate-500">Alasan petugas:</span> {{ report.alasan|default:"-" }}</p>
+        </div>
+
+        <form method="post" class="space-y-3">
+            {% csrf_token %}
+            <div>
+                <label for="status" class="mb-1 block text-xs font-semibold text-slate-700">Status</label>
+                <select id="status" name="status">
+                    <option value="diterima" {% if report.status == 'diterima' %}selected{% endif %}>Diterima</option>
+                    <option value="ditolak" {% if report.status == 'ditolak' %}selected{% endif %}>Ditolak</option>
+                    <option value="menunggu" {% if report.status == 'menunggu' %}selected{% endif %}>Menunggu</option>
+                </select>
+            </div>
+            <div>
+                <label for="pengganti" class="mb-1 block text-xs font-semibold text-slate-700">Pengganti</label>
+                <select id="pengganti" name="pengganti">
+                    <option value="">Pilih pengganti</option>
+                    {% for o in officers %}
+                    <option value="{{ o.pk }}" {% if report.pengganti_id == o.pk %}selected{% endif %}>{{ o.nama }} ({{ o.get_peran_display }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="catatan" class="mb-1 block text-xs font-semibold text-slate-700">Catatan Pengurus</label>
+                <textarea id="catatan" name="catatan" rows="3">{{ report.catatan_pengurus }}</textarea>
+            </div>
+            <button type="submit" class="w-full rounded-2xl bg-deep py-3.5 text-sm font-extrabold text-cream-100">Simpan Penanganan</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "public/base.html" %}
+{% block content %}
+<div class="text-center py-12 md:py-20">
+    <p class="text-champagne-400 text-xs font-bold uppercase tracking-widest mb-3">Masjid Ku</p>
+    <h1 class="text-3xl md:text-5xl font-extrabold text-emerald-950 tracking-tight mb-4">Masjid At-Taubah Anyar</h1>
+    <p class="text-slate-600 max-w-2xl mx-auto mb-8">Portal publik portal jam u &mdash; jadwal sholat, naskah khutbah, dan agenda kajian untuk jamaah dan pengurus masjid.</p>
+    <div class="flex flex-wrap justify-center gap-3">
+        {% for m in masjids %}
+        <a href="{% url 'mosques_public:profile' m.slug %}" class="inline-flex items-center gap-2 py-3 px-6 rounded-xl bg-emerald-950 text-champagne-300 font-bold text-sm hover:bg-emerald-900 transition shadow-lg">
+            {{ m.nama }} <i class="fa-solid fa-angle-right text-xs"></i>
+        </a>
+        {% empty %}
+        <p class="text-slate-500">Belum ada masjid aktif.</p>
+        {% endfor %}
+    </div>
+</div>
+<div class="mt-16">
+    <h2 class="text-2xl font-extrabold text-emerald-950 mb-6 text-center">Sistem &amp; Fitur</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-emerald-100/60 p-6">
+            <div class="text-champagne-400 text-2xl mb-3"><i class="fa-solid fa-quran"></i></div>
+            <h3 class="font-extrabold text-emerald-950 mb-2">Jadwal Sholat</h3>
+            <p class="text-sm text-slate-600">Jadwal harian berbasis hisab falak (Skyfield) sesuai koordinat masjid.</p>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-emerald-100/60 p-6">
+            <div class="text-champagne-400 text-2xl mb-3"><i class="fa-solid fa-mic"></i></div>
+            <h3 class="font-extrabold text-emerald-950 mb-2">Naskah Khutbah</h3>
+            <p class="text-sm text-slate-600">Arsip naskah khutbah Arab dan Indonesia dengan mode baca.</p>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-emerald-100/60 p-6">
+            <div class="text-champagne-400 text-2xl mb-3"><i class="fa-solid fa-calendar-day"></i></div>
+            <h3 class="font-extrabold text-emerald-950 mb-2">Agenda Kajian</h3>
+            <p class="text-sm text-slate-600">Kegiatan rutin dengan pengulangan mingguan atau bulanan.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

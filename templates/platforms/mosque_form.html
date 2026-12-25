@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Buat Masjid &middot; Superadmin{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js"></script>
+{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+    <header class="mb-5 flex items-center gap-3">
+        <a href="{% url 'platforms:mosque_list' %}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+        <div class="min-w-0 flex-1">
+            <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-champagne-600">Superadmin &middot; Masjid</p>
+            <h1 class="text-2xl font-extrabold tracking-tight text-deep">Buat Masjid Baru</h1>
+            <p class="truncate text-sm font-medium text-slate-500">Lengkapi identitas, koordinat, dan akun admin pertama</p>
+        </div>
+    </header>
+
+    <form method="post" enctype="multipart/form-data" class="space-y-3">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <section class="rounded-[24px] bg-white p-4 shadow-sm">
+            <h2 class="mb-3 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-mosque text-champagne-500"></i>Identitas Masjid</h2>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label class="block sm:col-span-2"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Nama Masjid</span>{{ form.nama }}<span class="text-[11px] text-rose-600">{{ form.nama.errors }}</span></label>
+                <label class="block"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Slug (URL)</span>{{ form.slug }}<span class="text-[11px] text-rose-600">{{ form.slug.errors }}</span></label>
+                <label class="block"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Provinsi</span>{{ form.provinsi }}</label>
+                <label class="block"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Kota/Kabupaten</span>{{ form.kota }}</label>
+                <label class="block"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Kecamatan</span>{{ form.kecamatan }}</label>
+                <label class="block sm:col-span-2"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Alamat</span>{{ form.alamat }}</label>
+            </div>
+        </section>
+
+        <section class="rounded-[24px] bg-white p-4 shadow-sm">
+            <h2 class="mb-1 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-location-dot text-champagne-500"></i>Koordinat &amp; Zona Waktu</h2>
+            <p class="mb-3 text-[10.5px] font-medium text-champagne-600">Ketuk peta atau pakai GPS untuk mengisi koordinat otomatis. Dipakai menghitung jadwal sholat &amp; arah kiblat.</p>
+            <div class="grid grid-cols-1 gap-3">
+                {% include "partials/location_map.html" %}
+            </div>
+            <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <label class="block"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Latitude</span>{{ form.lat }}<span class="text-[11px] text-rose-600">{{ form.lat.errors }}</span></label>
+                <label class="block"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Longitude</span>{{ form.lng }}<span class="text-[11px] text-rose-600">{{ form.lng.errors }}</span></label>
+                <label class="block"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Zona Waktu</span>{{ form.zona_waktu }}</label>
+            </div>
+            {% include "partials/gps_button.html" %}
+        </section>
+
+        <section class="rounded-[24px] bg-white p-4 shadow-sm">
+            <h2 class="mb-1 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-user-shield text-champagne-500"></i>Akun Admin Pertama</h2>
+            <p class="mb-3 text-[10.5px] font-medium text-slate-500">Superadmin membuat akun Ketua DKM masjid ini. Email = username login; kata sandi Anda tetapkan lalu sampaikan langsung.</p>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label class="block"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Nama Admin</span><input type="text" name="admin_nama" class="w-full rounded-xl border border-slate-200 bg-sage-50 px-3 py-2.5 text-sm font-medium text-deep outline-none focus:border-emerald-400 focus:bg-white" required></label>
+                <label class="block"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Email Admin (username)</span><input type="email" name="admin_email" class="w-full rounded-xl border border-slate-200 bg-sage-50 px-3 py-2.5 text-sm font-medium text-deep outline-none focus:border-emerald-400 focus:bg-white" required></label>
+                <label class="block sm:col-span-2"><span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Kata Sandi Admin</span><input type="password" name="admin_password" class="w-full rounded-xl border border-slate-200 bg-sage-50 px-3 py-2.5 text-sm font-medium text-deep outline-none focus:border-emerald-400 focus:bg-white" required minlength="8" autocomplete="new-password"></label>
+            </div>
+        </section>
+
+        <div class="flex gap-2">
+            <button type="submit" class="flex-1 rounded-2xl bg-deep py-3.5 text-sm font-extrabold text-cream-100 shadow-sm"><i class="fa-solid fa-check mr-1.5"></i>Buat Masjid</button>
+            <a href="{% url 'platforms:mosque_list' %}" class="rounded-2xl bg-white px-6 py-3.5 text-sm font-extrabold text-deep shadow-sm">Batal</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-6 lg:px-8 lg:py-12">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="bg-white rounded-xl shadow-md p-6">
+            <h2 class="font-extrabold text-emerald-950 text-lg lg:text-xl mb-4">Ringkasan Platform</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-emerald-50 rounded-t-lg p-4">
+                    <div class="text-2xl font-bold text-emerald-950">25</div>
+                    <div class="text-sm text-slate-600">Masjid</div>
+                </div>
+                <div class="bg-emerald-50 rounded-t-lg p-4">
+                    <div class="text-2xl font-bold text-emerald-950">150</div>
+                    <div class="text-sm text-slate-600">Pengurus</div>
+                </div>
+                <div class="bg-emerald-50 rounded-t-lg p-4">
+                    <div class="text-2xl font-bold text-emerald-950">325</div>
+                    <div class="text-sm text-slate-600">Transaksi</div>
+                </div>
+                <div class="bg-emerald-50 rounded-t-lg p-4">
+                    <div class="text-2xl font-bold text-emerald-950">12.500.000</div>
+                    <div class="text-sm text-slate-600">Total Dana</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-md p-6">
+            <h2 class="font-extrabold text-emerald-950 text-lg lg:text-xl mb-4">Ringkasan Masjid Aktif</h2>
+            <ul class="list-disc list-inside text-slate-700 mb-6">
+                <li>Masjid aktif: 18</li>
+                <li>Pengurus aktif: 42</li>
+                <li>Transaksi hari ini: 5</li>
+                <li>Saldo kas: Rp 85.500.000</li>
+            </ul>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-md p-6">
+            <h2 class="font-extrabold text-emerald-950 text-lg lg:text-xl mb-4">Ringkasan Keuangan</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-emerald-50 rounded-t-lg p-4">
+                    <div class="text-2xl font-bold text-emerald-950">Rp 12.500.000</div>
+                    <div class="text-sm text-slate-600">Saldo kas</div>
+                </div>
+                <div class="bg-emerald-50 rounded-t-lg p-4">
+                    <div class="text-2xl font-bold text-emerald-950">Rp 85.500.000</div>
+                    <div class="text-sm text-slate-600">Total dana</div>
+                </div>
+                <div class="bg-emerald-50 rounded-t-lg p-4">
+                    <div class="text-2xl font-bold text-emerald-950">Rp 12.500.000</div>
+                    <div class="text-sm text-slate-600">Saldo kas per unit</div>
+                </div>
+                <div class="bg-emerald-50 rounded-t-lg p-4">
+                    <div class="text-2xl font-bold text-emerald-950">Rp 1.050.000</div>
+                    <div class="text-sm text-slate-600">Transaksi bulanan</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% block dashboard_content %}
+{% endblock %}

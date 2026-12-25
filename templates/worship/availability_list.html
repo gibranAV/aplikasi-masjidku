@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mx-auto max-w-4xl">
+    <header class="mb-4 flex items-center gap-3">
+        <a href="{% url 'worship:dashboard' %}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+        <div class="min-w-0 flex-1">
+            <h1 class="text-lg font-extrabold text-deep">Laporan Berhalangan</h1>
+            <p class="truncate text-xs font-medium text-slate-500">{{ masjid.nama }}</p>
+        </div>
+        <a href="{% url 'worship:availability_create' %}" class="inline-flex shrink-0 items-center gap-1.5 rounded-2xl bg-deep px-3.5 py-2.5 text-xs font-extrabold text-cream-100"><i class="fa-solid fa-plus"></i> Lapor</a>
+    </header>
+
+    <div class="rounded-[24px] bg-white p-3">
+        <div class="space-y-2">
+            {% for r in reports %}
+            <div class="rounded-2xl bg-sage-50 p-3">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="truncate text-xs font-extrabold text-deep">{{ r.officer.nama }}</p>
+                        <p class="truncate text-[11px] font-medium text-slate-500">{{ r.tanggal|date:"d M Y" }}{% if r.waktu %} &middot; {{ r.get_waktu_display }}{% endif %}</p>
+                    </div>
+                    <span class="shrink-0 rounded-full px-2 py-0.5 text-[9px] font-extrabold uppercase {% if r.status == 'diterima' %}bg-emerald-100 text-emerald-800{% elif r.status == 'ditolak' %}bg-rose-100 text-rose-800{% else %}bg-amber-100 text-amber-800{% endif %}">{{ r.get_status_display }}</span>
+                </div>
+                {% if r.alasan %}<p class="mt-1.5 line-clamp-2 text-[11px] font-medium text-slate-500">{{ r.alasan }}</p>{% endif %}
+                {% if r.status == 'menunggu' and perms.worship.availability_manage.edit %}
+                <a href="{% url 'worship:availability_manage' r.pk %}" class="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-[10px] font-extrabold text-deep">Tangani <i class="fa-solid fa-chevron-right text-[8px]"></i></a>
+                {% endif %}
+            </div>
+            {% empty %}
+            <p class="rounded-2xl bg-sage-50 p-5 text-center text-xs font-medium text-slate-500">Belum ada laporan berhalangan.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

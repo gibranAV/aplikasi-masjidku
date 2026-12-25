@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-6 lg:px-8 lg:py-12">
+    <h1 class="font-extrabold text-emerald-950 text-lg lg:text-xl mb-6">Audit Log</h1>
+    <div class="space-y-2">
+        {% for log in page %}
+        <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-4 text-sm">
+            <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-emerald-950">{{ log.aksi }}</span>
+                <span class="text-xs text-slate-400">{{ log.waktu|date:"d M Y H:i" }}</span>
+            </div>
+            <div class="text-xs text-slate-600">{{ log.ringkasan }}</div>
+            <div class="text-[10px] text-slate-400 mt-1">{{ log.user.nama|default:"Sistem" }} {% if log.masjid %}&middot; {{ log.masjid.nama }}{% endif %} &middot; IP {{ log.ip|default:"-" }}</div>
+        </div>
+        {% empty %}
+        <p class="text-center text-slate-500 py-8">Belum ada audit log.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

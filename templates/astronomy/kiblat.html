@@ -1,0 +1,89 @@
+﻿{% extends "base.html" %}
+{% block title %}Arah Kiblat &middot; {{ masjid.nama }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+    <style>
+    .kb-wrap{background:linear-gradient(180deg,#042f24 0%,#063a2c 42%,#f7f5ef 42%,#f7f5ef 100%);border-radius:30px;padding:0 0 24px;overflow:hidden;box-shadow:0 30px 60px -40px rgba(4,47,36,.6)}
+    .kb-hero{padding:26px 22px 0;color:#F3E7C4;text-align:center}
+    .kb-hero .eyebrow{font-size:9.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#D4AF37}
+    .kb-hero b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em;margin-top:4px}
+    .kb-hero p{font-size:11.5px;font-weight:600;color:#c9d8d1;margin-top:3px}
+    .kb-compass-wrap{display:flex;justify-content:center;padding:22px 0 0}
+    .kb-compass{position:relative;width:min(320px,78vw);aspect-ratio:1/1}
+    .kb-ring{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 32%,#0a4635,#042f24);border:1px solid rgba(212,175,55,.35);box-shadow:inset 0 3px 24px rgba(0,0,0,.35),0 18px 40px -20px rgba(0,0,0,.5)}
+    .kb-ring::before{content:"";position:absolute;inset:14px;border-radius:50%;border:1px dashed rgba(212,175,55,.22)}
+    .kb-dir{position:absolute;font-size:12px;font-weight:800;color:#9fb3ab}
+    .kb-dir.n{top:16px;left:50%;transform:translateX(-50%);color:#D4AF37}
+    .kb-dir.s{bottom:16px;left:50%;transform:translateX(-50%)}
+    .kb-dir.e{right:20px;top:50%;transform:translateY(-50%)}
+    .kb-dir.w{left:20px;top:50%;transform:translateY(-50%)}
+    .kb-tick{position:absolute;left:50%;top:0;width:2px;height:8px;margin-left:-1px;background:rgba(212,175,55,.35);transform-origin:50% 0}
+    .kb-needle{position:absolute;left:50%;top:50%;width:0;height:0;transform-origin:0 0}
+    .kb-arrow{position:absolute;left:-7px;bottom:0;width:14px;height:43%;margin-bottom:0;transform:translateX(-50%);background:linear-gradient(180deg,#F3E7C4,#D4AF37);border-radius:8px 8px 3px 3px;box-shadow:0 0 18px rgba(212,175,55,.55)}
+    .kb-arrow::after{content:"";position:absolute;top:-10px;left:50%;transform:translateX(-50%);border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:15px solid #F3E7C4;filter:drop-shadow(0 0 6px rgba(212,175,55,.6))}
+    .kb-kaaba{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#12604a,#042f24);display:grid;place-items:center;color:#D4AF37;font-size:22px;box-shadow:inset 0 2px 8px rgba(0,0,0,.4),0 0 0 4px rgba(212,175,55,.22)}
+    .kb-deg-badge{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);background:#F3E7C4;color:#042f24;border-radius:14px;padding:5px 14px;font-size:13px;font-weight:800;letter-spacing:-.02em;box-shadow:0 8px 18px -8px rgba(0,0,0,.5);white-space:nowrap}
+    .kb-body{background:#fff;border-radius:24px;margin:0 16px;padding:16px;box-shadow:0 1px 2px rgba(4,47,36,.05),0 20px 40px -32px rgba(4,47,36,.4)}
+    .kb-stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+    .kb-stat{background:#f6f9f6;border-radius:14px;padding:12px 13px;border:1px solid rgba(4,47,36,.05)}
+    .kb-stat span{display:block;font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#94a3b8}
+    .kb-stat b{display:block;font-size:15px;font-weight:800;color:#042f24;margin-top:2px;letter-spacing:-.02em;word-break:break-word}
+    .kb-tip{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px 14px;background:#f2f6f2;border-radius:14px}
+    .kb-tip i{color:#A3803C;margin-top:1px}
+    .kb-tip p{font-size:11px;font-weight:600;line-height:1.55;color:#475569}
+    </style>
+
+    <header class="mb-4 flex items-center gap-3">
+        <a href="{% url 'astronomy:dashboard' %}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+        <div class="min-w-0 flex-1">
+            <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-champagne-600">Masjid ku &middot; Ibadah</p>
+            <h1 class="text-2xl font-extrabold tracking-tight text-deep">Arah Kiblat</h1>
+        </div>
+    </header>
+
+    <section class="kb-wrap">
+        <div class="kb-hero">
+            <p class="eyebrow">Penunjuk Arah</p>
+            <b>{{ masjid.nama }}</b>
+            <p>{{ masjid.kota|default:"Lokasi masjid" }}</p>
+        </div>
+
+        <div class="kb-compass-wrap">
+            <div class="kb-compass">
+                <div class="kb-ring">
+                    <span class="kb-dir n">U</span><span class="kb-dir s">S</span><span class="kb-dir e">T</span><span class="kb-dir w">B</span>
+                    {% if qiblat.derajat != None %}
+                    <div class="kb-needle" style="transform: rotate({{ qiblat.derajat }}deg);">
+                        <div class="kb-arrow"></div>
+                    </div>
+                    {% endif %}
+                    <div class="kb-kaaba"><i class="fa-solid fa-kaaba"></i></div>
+                    {% if qiblat.derajat != None %}
+                    <div class="kb-deg-badge">{{ qiblat.derajat }}&deg; dari Utara</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="kb-body">
+            <div class="kb-stat-grid">
+                <div class="kb-stat"><span>Sudut kiblat</span><b>{% if qiblat.derajat != None %}{{ qiblat.derajat }}&deg;{% else %}-{% endif %}</b></div>
+                <div class="kb-stat"><span>Arah kompas</span><b class="!text-[13px]">{{ qiblat.arah|default:"-" }}</b></div>
+                <div class="kb-stat"><span>Jarak ke Ka'bah</span><b>{% if qiblat.jarak_km %}{{ qiblat.jarak_km|floatformat:0 }} km{% else %}-{% endif %}</b></div>
+                <div class="kb-stat"><span>Metode</span><b class="!text-[13px]">{{ qiblat.metode|default:"-" }}</b></div>
+            </div>
+            <div class="kb-tip">
+                <i class="fa-solid fa-compass-drafting"></i>
+                <p>Letakkan ponsel/kompas datar &amp; sejajar bumi. Arahkan penanda Utara ke Utara sejati, lalu hadapkan shaf sesuai sudut di atas. Nilai via Skyfield Falak.</p>
+            </div>
+        </div>
+    </section>
+
+    {% if qiblat.derajat == None %}
+    <div class="mt-4 rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs font-semibold text-amber-900">
+        <i class="fa-solid fa-triangle-exclamation mr-1"></i>
+        Koordinat masjid belum diatur. Lengkapi latitude &amp; longitude di profil masjid agar arah kiblat dapat dihitung.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

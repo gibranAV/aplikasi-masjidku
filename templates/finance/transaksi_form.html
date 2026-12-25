@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mx-auto max-w-2xl">
+    <header class="mb-4 flex items-center gap-3">
+        <a href="{% url urls.transaksi_list %}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+        <div class="min-w-0 flex-1">
+            <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-champagne-600">Masjid ku &middot; Keuangan</p>
+            <h1 class="text-lg font-extrabold leading-tight tracking-tight text-deep">{{ action }} Transaksi</h1>
+        </div>
+    </header>
+
+    <form method="post" enctype="multipart/form-data" class="space-y-3" novalidate>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <section class="rounded-[24px] bg-white p-4 shadow-sm">
+            <h2 class="mb-3 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-receipt text-champagne-500"></i> Detail Transaksi</h2>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {% include "partials/form_segmented.html" with field=form.jenis label="Jenis" cols=2 wrapper_class="sm:col-span-2" %}
+                {% include "partials/form_rupiah.html" with field=form.nominal label="Nominal" %}
+                {% include "partials/form_field.html" with field=form.tanggal label="Tanggal" %}
+                {% include "partials/form_field.html" with field=form.kategori label="Kategori Dana" %}
+                {% include "partials/form_field.html" with field=form.metode label="Metode" %}
+                {% include "partials/form_field.html" with field=form.unit label="Unit (opsional)" %}
+                {% include "partials/form_field.html" with field=form.keterangan label="Keterangan" wrapper_class="sm:col-span-2" %}
+                {% include "partials/form_field.html" with field=form.referensi label="Nomor Referensi (opsional)" wrapper_class="sm:col-span-2" %}
+            </div>
+        </section>
+
+        <section class="rounded-[24px] bg-white p-4 shadow-sm">
+            <h2 class="mb-3 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-paperclip text-champagne-500"></i> Lampiran Bukti</h2>
+            {% include "partials/form_field.html" with field=form.bukti label="Bukti (Foto/PDF, maks. 5 MB)" %}
+        </section>
+
+        <button type="submit" class="w-full rounded-2xl bg-deep py-3.5 text-sm font-extrabold text-cream-100"><i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Transaksi</button>
+        <a href="{% url urls.transaksi_list %}" class="block w-full rounded-2xl bg-white py-3.5 text-center text-sm font-extrabold text-deep shadow-sm">Batal</a>
+    </form>
+</div>
+{% endblock %}

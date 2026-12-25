@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load rupiah %}
+{% block content %}
+<div class="mx-auto max-w-4xl">
+    <header class="mb-4 flex items-center gap-3">
+        <a href="{% url 'finance:index' %}?tab={{ scope }}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+        <div class="min-w-0 flex-1">
+            <h1 class="text-lg font-extrabold text-deep">Rekap Dana</h1>
+            <p class="truncate text-xs font-medium text-slate-500">{{ masjid.nama }}</p>
+        </div>
+    </header>
+
+    <section class="rounded-[28px] bg-sage-100 p-4 md:p-6">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Saldo seluruh dana</span>
+        <div class="mt-1 text-3xl font-extrabold tracking-tight text-deep">{{ saldo|rupiah }}</div>
+        <div class="mt-3 grid grid-cols-2 gap-2">
+            <div class="rounded-2xl bg-white p-2.5">
+                <span class="text-[9px] font-bold uppercase tracking-wide text-slate-400">Total masuk</span>
+                <span class="block text-xs font-extrabold text-emerald-700">{{ total_masuk|rupiah }}</span>
+            </div>
+            <div class="rounded-2xl bg-white p-2.5">
+                <span class="text-[9px] font-bold uppercase tracking-wide text-slate-400">Total keluar</span>
+                <span class="block text-xs font-extrabold text-rose-700">{{ total_keluar|rupiah }}</span>
+            </div>
+        </div>
+    </section>
+
+    <h2 class="mb-2 mt-6 text-sm font-extrabold text-deep">Per Kategori Dana</h2>
+    <div class="space-y-2 rounded-[24px] bg-white p-3">
+        {% for r in kategori_rows %}
+        <div class="rounded-2xl bg-sage-50 p-3">
+            <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="truncate text-xs font-extrabold text-deep">{{ r.nama }}</p>
+                    <p class="text-[10px] font-semibold uppercase tracking-wide text-champagne-600">{{ r.jenis }}</p>
+                </div>
+                <span class="shrink-0 text-xs font-extrabold {% if r.saldo < 0 %}text-rose-600{% else %}text-deep{% endif %}">{{ r.saldo|rupiah }}</span>
+            </div>
+            <div class="mt-2 flex flex-wrap gap-3 text-[10px] font-semibold text-slate-500">
+                <span>Masuk <b class="text-emerald-700">{{ r.masuk|rupiah }}</b></span>
+                <span>Keluar <b class="text-rose-600">{{ r.keluar|rupiah }}</b></span>
+            </div>
+        </div>
+        {% empty %}
+        <p class="rounded-2xl bg-sage-50 p-5 text-center text-xs font-medium text-slate-500">Belum ada transaksi.</p>
+        {% endfor %}
+    </div>
+
+    <h2 class="mb-2 mt-5 text-sm font-extrabold text-deep">Per Unit</h2>
+    <div class="space-y-2 rounded-[24px] bg-white p-3">
+        {% for u in unit_rows %}
+        <div class="flex items-center justify-between gap-3 rounded-2xl bg-sage-50 p-3">
+            <div class="min-w-0">
+                <p class="truncate text-xs font-extrabold text-deep">{{ u.nama }}</p>
+                <p class="text-[10px] font-semibold text-slate-500">Masuk {{ u.masuk|rupiah }} &middot; Keluar {{ u.keluar|rupiah }}</p>
+            </div>
+            <span class="shrink-0 text-xs font-extrabold {% if u.saldo < 0 %}text-rose-600{% else %}text-deep{% endif %}">{{ u.saldo|rupiah }}</span>
+        </div>
+        {% empty %}
+        <p class="rounded-2xl bg-sage-50 p-5 text-center text-xs font-medium text-slate-500">Belum ada transaksi per unit.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Editor Kajian &middot; {{ masjid.nama }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-5xl">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <a href="{% url 'worship:kajian_list' %}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+            <h1 class="text-xl font-extrabold tracking-tight text-deep">Editor</h1>
+        </div>
+        {% if perms.worship.kajian.edit %}
+        <a href="{% url 'worship:kajian_add' %}" class="btn-imam shrink-0"><i class="fa-solid fa-plus"></i> Kajian</a>
+        {% endif %}
+    </div>
+
+    <nav class="kh-tabs" role="tablist" aria-label="Status naskah">
+        <a href="?status=terbit" class="{% if status_tab == 'terbit' %}on{% endif %}"><i class="fa-solid fa-circle-check"></i>Publish<span>{{ jumlah.terbit }}</span></a>
+        <a href="?status=draft" class="{% if status_tab == 'draft' %}on{% endif %}"><i class="fa-solid fa-pen"></i>Draf<span>{{ jumlah.draft }}</span></a>
+    </nav>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {% for k in items %}
+        <a href="{% url 'worship:kajian_edit' k.pk %}" class="x-card kh-card" aria-label="Sunting {{ k.judul }}">
+            <div class="kh-inner">
+                <div class="kh-top">
+                    <span class="kh-kicker"><i class="fa-solid fa-pen-ruler"></i>{{ k.kategori_label }}</span>
+                    {% if k.status == 'terbit' %}
+                    <span class="imam-pill bg-emerald-100 text-emerald-800"><i class="fa-solid fa-circle-check text-[8px]"></i>Publish</span>
+                    {% else %}
+                    <span class="imam-pill bg-amber-100 text-amber-800"><i class="fa-solid fa-pen text-[8px]"></i>Draf</span>
+                    {% endif %}
+                </div>
+                <h3 class="kh-title">{{ k.judul }}</h3>
+                <div class="kh-meta">
+                    <span class="kh-person"><span class="kh-av">{{ k.pemateri|first|upper }}</span><span>{{ k.pemateri }}</span></span>
+                    <span><i class="fa-regular fa-calendar mr-1"></i>{{ k.mulai|date:"j M Y" }}</span>
+                </div>
+                <div class="kh-actions">
+                    <span class="btn-imam flex-1"><i class="fa-solid fa-pen-nib"></i> Sunting naskah</span>
+                </div>
+            </div>
+        </a>
+        {% empty %}
+        <div class="kh-empty x-card sm:col-span-2">
+            {% if status_tab == 'terbit' %}
+            <p class="text-sm font-bold text-deep">Belum ada naskah yang dipublikasikan.</p>
+            <p class="mt-1 text-[11px] text-slate-500">Ubah status naskah di Draf menjadi Publish agar tampil di halaman Naskah Kajian.</p>
+            {% else %}
+            <p class="text-sm font-bold text-deep">Belum ada draft.</p>
+            <p class="mt-1 text-[11px] text-slate-500">Klik <b>+ Kajian</b> untuk mulai menulis naskah baru.</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

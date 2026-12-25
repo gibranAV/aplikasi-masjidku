@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load rupiah %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-6 lg:px-8 lg:py-12">
+    <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+        <div>
+            <h1 class="font-extrabold text-emerald-950 text-lg lg:text-xl">Dasbor Platform</h1>
+            <p class="text-slate-600 text-sm">Superadmin {{ SITE_NAME }}</p>
+        </div>
+        <a href="{% url 'platforms:mosque_create' %}" class="inline-flex items-center gap-2 py-2.5 px-4 rounded-xl bg-emerald-950 text-champagne-300 font-extrabold text-sm hover:bg-emerald-900">+ Buat Masjid Baru</a>
+    </header>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-emerald-50/40">
+            <div class="text-[10px] font-bold uppercase text-emerald-800 tracking-wider mb-1">Total Masjid</div>
+            <div class="text-2xl font-bold text-emerald-950">{{ stats.masjid_total }}</div>
+            <div class="text-[10px] text-emerald-700 mt-1">{{ stats.masjid_aktif }} aktif &middot; {{ stats.masjid_suspend }} suspend</div>
+        </div>
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-emerald-50/40">
+            <div class="text-[10px] font-bold uppercase text-emerald-800 tracking-wider mb-1">Pengguna</div>
+            <div class="text-2xl font-bold text-emerald-950">{{ stats.users_total }}</div>
+            <div class="text-[10px] text-emerald-700 mt-1">{{ stats.users_aktif }} aktif</div>
+        </div>
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-emerald-50/40">
+            <div class="text-[10px] font-bold uppercase text-emerald-800 tracking-wider mb-1">Transaksi Tercatat</div>
+            <div class="text-2xl font-bold text-emerald-950">{{ stats.transactions }}</div>
+            <div class="text-[10px] text-emerald-700 mt-1">Total nominal {{ stats.volume|rupiah }}</div>
+        </div>
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-emerald-50/40">
+            <div class="text-[10px] font-bold uppercase text-emerald-800 tracking-wider mb-1">Keanggotaan Aktif</div>
+            <div class="text-2xl font-bold text-emerald-950">{{ stats.memberships }}</div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="font-bold text-emerald-950 text-sm uppercase tracking-wider">Masjid Terbaru</h2>
+                <a href="{% url 'platforms:mosque_list' %}" class="text-xs font-bold text-emerald-900 hover:underline">Semua masjid</a>
+            </div>
+            <div class="space-y-2">
+                {% for m in recent_masjids %}
+                <a href="{% url 'platforms:mosque_detail' m.pk %}" class="flex items-center justify-between p-3 rounded-xl bg-emerald-50/40 border border-emerald-100 hover:bg-emerald-50">
+                    <span class="text-sm font-semibold text-slate-800">{{ m.nama }}</span>
+                    <span class="text-[10px] font-bold {% if m.status == 'aktif' %}text-emerald-700{% else %}text-rose-700{% endif %}">{{ m.get_status_display }}</span>
+                </a>
+                {% empty %}
+                <p class="text-sm text-slate-500">Belum ada masjid.</p>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="font-bold text-emerald-950 text-sm uppercase tracking-wider">Aktivitas Terkini</h2>
+                <a href="{% url 'platforms:audit' %}" class="text-xs font-bold text-emerald-900 hover:underline">Audit log</a>
+            </div>
+            <div class="space-y-2">
+                {% for log in recent_logs %}
+                <div class="text-xs border-b border-slate-100 pb-2">
+                    <span class="font-semibold text-slate-800">{{ log.aksi }}</span>
+                    <span class="text-slate-500">&middot; {{ log.ringkasan|truncatewords:12 }}</span>
+                    <div class="text-slate-400">{{ log.waktu|date:"d M Y H:i" }}</div>
+                </div>
+                {% empty %}
+                <p class="text-sm text-slate-500">Belum ada aktivitas.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
+        <h2 class="font-bold text-emerald-950 text-sm uppercase tracking-wider mb-4">Ringkasan Keuangan Platform</h2>
+        <p class="text-sm text-slate-600">Superadmin hanya melihat ringkasan total per masjid, bukan rincian transaksi.</p>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+            <div class="bg-emerald-50 rounded-xl p-4">
+                <div class="text-xs font-bold text-emerald-800">Masuk</div>
+                <div class="text-xl font-bold text-emerald-950">{{ stats.volume|rupiah }}</div>
+            </div>
+            <div class="bg-emerald-50 rounded-xl p-4">
+                <div class="text-xs font-bold text-emerald-800">Transaksi</div>
+                <div class="text-xl font-bold text-emerald-950">{{ stats.transactions }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

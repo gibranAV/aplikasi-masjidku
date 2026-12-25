@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mx-auto max-w-lg">
+    <header class="mb-4 flex items-center gap-3">
+        <a href="{% url 'worship:jadwal_list' %}?tanggal={{ jadwal.tanggal|date:'Y-m-d' }}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+        <div class="min-w-0 flex-1">
+            <h1 class="text-lg font-extrabold text-deep">Sunting Jadwal Sholat</h1>
+            <p class="truncate text-xs font-medium text-slate-500">{{ jadwal.tanggal|date:"l, d M Y" }} &middot; {{ masjid.nama }}</p>
+        </div>
+    </header>
+
+    <div class="mb-3 rounded-2xl bg-cream-100 p-3.5 text-[11px] font-medium leading-relaxed text-champagne-600">
+        <i class="fa-solid fa-lightbulb mr-1"></i> Perubahan manual akan menandai jadwal ini bersumber dari input manual, bukan API.
+    </div>
+
+    <form method="post" class="space-y-3">
+        {% csrf_token %}
+        <section class="rounded-[24px] bg-white p-4">
+            <h2 class="mb-3 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400"><i class="fa-regular fa-clock text-champagne-500"></i> Waktu Sholat</h2>
+            <div class="grid grid-cols-2 gap-3">
+                {% for t in time_inputs %}
+                <div>
+                    <label for="id_{{ t.key }}" class="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-slate-500">{{ t.label }}</label>
+                    <input type="time" id="id_{{ t.key }}" name="{{ t.key }}" value="{{ t.value }}">
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <button type="submit" class="w-full rounded-2xl bg-deep py-3.5 text-sm font-extrabold text-cream-100"><i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Perubahan</button>
+        <a href="{% url 'worship:jadwal_list' %}?tanggal={{ jadwal.tanggal|date:'Y-m-d' }}" class="block w-full rounded-2xl bg-white py-3.5 text-center text-sm font-extrabold text-deep">Batal</a>
+    </form>
+</div>
+{% endblock %}

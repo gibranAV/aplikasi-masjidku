@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Jadwal Imam &middot; {{ masjid.nama }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-5xl">
+    <header class="mb-4 flex items-center gap-3">
+        <a href="{% url 'worship:dashboard' %}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+        <div class="min-w-0 flex-1">
+            <h1 class="truncate text-lg font-extrabold text-deep">Jadwal Imam</h1>
+            <p class="truncate text-[11px] font-medium text-slate-500">{{ masjid.nama }}</p>
+        </div>
+        {% if tab == 'jumat' and perms.worship.schedules.edit %}
+        <a href="{% url 'worship:imam_jumat_add' %}" class="btn-imam shrink-0"><i class="fa-solid fa-plus"></i> Jumat</a>
+        {% endif %}
+    </header>
+
+    <nav class="imam-tabs mb-4" aria-label="Menu jadwal imam">
+        <a href="?tab=harian&tgl={{ tgl_key }}" class="{% if tab == 'harian' %}is-active{% endif %}"><i class="fa-solid fa-calendar-day"></i>Hari Ini</a>
+        <a href="?tab=kalender&tgl={{ tgl_key }}" class="{% if tab == 'kalender' %}is-active{% endif %}"><i class="fa-solid fa-calendar-days"></i>Kalender</a>
+        <a href="?tab=jumat" class="{% if tab == 'jumat' %}is-active{% endif %}"><i class="fa-solid fa-mosque"></i>Jum'at</a>
+        <a href="?tab=pengaturan" class="{% if tab == 'pengaturan' %}is-active{% endif %}"><i class="fa-solid fa-sliders"></i>Aturan</a>
+        <a href="?tab=tertib" class="{% if tab == 'tertib' %}is-active{% endif %}"><i class="fa-solid fa-book-open"></i>Tata Tertib</a>
+    </nav>
+
+    {% if tab == 'harian' %}
+    {% include "worship/imam/pesan.html" %}
+    {% include "worship/imam/harian.html" %}
+    {% elif tab == 'kalender' %}
+    {% include "worship/imam/kalender.html" %}
+    {% elif tab == 'jumat' %}
+    {% include "worship/imam/jumat.html" %}
+    {% elif tab == 'pengaturan' %}
+    {% include "worship/imam/pengaturan.html" %}
+    {% else %}
+    {% include "worship/imam/tertib.html" %}
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var sel = document.querySelectorAll('.imam-subuh-grid select');
+    sel.forEach(function (s) {
+        s.addEventListener('change', function () {
+            // tidak ada aksi otomatis; perubahan disimpan lewat tombol Simpan Pengaturan
+        });
+    });
+})();
+</script>
+{% endblock %}

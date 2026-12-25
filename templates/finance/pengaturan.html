@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mx-auto max-w-4xl">
+    <header class="mb-5 flex items-end justify-between gap-3">
+        <div class="min-w-0">
+            <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-champagne-600">Masjid ku &middot; {{ scope_label }}</p>
+            <h1 class="text-2xl font-extrabold tracking-tight text-deep">Pengaturan {{ scope_label }}</h1>
+            <p class="truncate text-sm font-medium text-slate-500">{{ masjid.nama }}</p>
+        </div>
+        <a href="{% url 'finance:index' %}?tab={{ scope }}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+    </header>
+
+    <div class="mb-3 inline-flex rounded-2xl bg-sage-50 p-1.5 text-[11px] font-extrabold">
+        <a href="#kategori" class="rounded-xl bg-white px-3.5 py-2 text-deep shadow-sm"><i class="fa-solid fa-tags mr-1"></i>Kategori Dana</a>
+        <a href="#unit" class="rounded-xl px-3.5 py-2 text-slate-500"><i class="fa-solid fa-building-columns mr-1"></i>Unit Masjid</a>
+    </div>
+
+    <section id="kategori" class="rounded-[24px] bg-white p-4 shadow-sm md:p-5">
+        <div class="mb-3 flex items-center justify-between gap-2">
+            <div>
+                <h2 class="text-sm font-extrabold text-deep">Kategori Dana</h2>
+                <p class="text-[11px] font-medium text-slate-500">{{ categories|length }} kategori</p>
+            </div>
+            {% if scope_perms.categories_edit %}
+            <a href="{% url urls.kategori_tambah %}" class="inline-flex items-center gap-1.5 rounded-xl bg-deep px-3.5 py-2 text-[11px] font-extrabold text-cream-100"><i class="fa-solid fa-plus"></i>Tambah</a>
+            {% endif %}
+        </div>
+        <div class="space-y-2">
+            {% for c in categories %}
+            <div class="flex items-center justify-between gap-3 rounded-2xl bg-sage-50 p-3">
+                <div class="min-w-0">
+                    <p class="truncate text-xs font-extrabold text-deep">{{ c.nama }}</p>
+                    <p class="text-[10px] font-semibold text-slate-500">{{ c.get_jenis_display }}{% if not c.is_active %} &middot; nonaktif{% endif %}</p>
+                </div>
+                <span class="rounded-full bg-white px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-slate-400">{{ c.jenis }}</span>
+            </div>
+            {% empty %}
+            <p class="rounded-2xl bg-sage-50 p-4 text-xs font-medium text-slate-500">Belum ada kategori dana.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section id="unit" class="mt-4 rounded-[24px] bg-white p-4 shadow-sm md:p-5">
+        <div class="mb-3 flex items-center justify-between gap-2">
+            <div>
+                <h2 class="text-sm font-extrabold text-deep">Unit Masjid</h2>
+                <p class="text-[11px] font-medium text-slate-500">{{ units|length }} unit</p>
+            </div>
+            {% if scope_perms.unit_edit %}
+            <a href="{% url urls.unit_tambah %}" class="inline-flex items-center gap-1.5 rounded-xl bg-deep px-3.5 py-2 text-[11px] font-extrabold text-cream-100"><i class="fa-solid fa-plus"></i>Tambah</a>
+            {% endif %}
+        </div>
+        <div class="space-y-2">
+            {% for u in units %}
+            <div class="flex items-center justify-between gap-3 rounded-2xl bg-sage-50 p-3">
+                <div class="min-w-0">
+                    <p class="truncate text-xs font-extrabold text-deep">{{ u.nama }}</p>
+                    <p class="truncate text-[10px] font-semibold text-slate-500">{{ u.deskripsi|default:"-" }}</p>
+                </div>
+                <span class="shrink-0 rounded-full px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide {% if u.is_active %}bg-emerald-100 text-emerald-800{% else %}bg-slate-100 text-slate-500{% endif %}">{% if u.is_active %}Aktif{% else %}Nonaktif{% endif %}</span>
+            </div>
+            {% empty %}
+            <p class="rounded-2xl bg-sage-50 p-4 text-xs font-medium text-slate-500">Belum ada unit.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

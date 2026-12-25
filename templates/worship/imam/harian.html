@@ -1,0 +1,165 @@
+{% if not config %}
+<p class="rounded-2xl bg-white p-5 text-center text-xs font-medium text-slate-500">Aturan imam belum tersedia.</p>
+{% else %}
+<div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+    <section class="rounded-[28px] bg-sage-100 p-3 md:p-4 lg:col-span-2">
+        <div class="flex items-center justify-between gap-2 px-1">
+            <div>
+                <h2 class="text-sm font-extrabold text-deep">Hari Ini</h2>
+                <p class="text-[11px] font-medium text-slate-500">{{ tgl|date:"l, d F Y" }} &middot; 5 waktu sholat &middot; Pekan {{ pekan }}</p>
+            </div>
+            {% if perms.worship.schedules.edit %}
+            <a href="?tab=pengaturan" class="btn-imam-ghost shrink-0"><i class="fa-solid fa-sliders"></i> Atur</a>
+            {% endif %}
+        </div>
+
+        <div class="imam-seg mt-2.5">
+            <a href="?tab=harian&tgl={{ today|date:'Y-m-d' }}" class="{% if tgl == today %}is-active{% endif %}"><i class="fa-solid fa-calendar-day"></i>Hari ini</a>
+            <a href="?tab=harian&tgl={{ prev_tgl|date:'Y-m-d' }}" class=""><i class="fa-solid fa-chevron-left"></i>Sebelumnya</a>
+            <a href="?tab=harian&tgl={{ next_tgl|date:'Y-m-d' }}" class=""><i class="fa-solid fa-chevron-right"></i>Berikutnya</a>
+        </div>
+
+        <div class="mt-2.5 space-y-2">
+            {% for row in rows %}
+            <div class="rounded-2xl bg-white p-3 shadow-sm">
+                <div class="flex items-start gap-3">
+                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-sage-50 text-deep"><i class="fa-regular fa-clock text-xs"></i></span>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-baseline gap-1.5">
+                                <span class="text-xs font-extrabold text-deep">{{ row.waktu }}</span>
+                                <span class="text-[10px] font-bold text-slate-400">{{ row.jam|time:"H:i" }} WIB</span>
+                            </div>
+                            {% if row.status == 'hadir' %}
+                            <span class="imam-pill bg-emerald-100 text-emerald-800">Hadir</span>
+                            {% elif row.status == 'menunggu_badal' %}
+                            <span class="imam-pill bg-amber-100 text-amber-800">Menunggu Badal</span>
+                            {% elif row.status == 'digantikan' %}
+                            <span class="imam-pill bg-sky-50 text-sky-900">Digantikan</span>
+                            {% elif row.status == 'darurat' %}
+                            <span class="imam-pill bg-rose-100 text-rose-800">Darurat</span>
+                            {% else %}
+                            <span class="imam-pill bg-sage-50 text-slate-500">Terjadwal</span>
+                            {% endif %}
+                        </div>
+
+                        {% if row.sumber == 'jumat' %}
+                            {% if row.imam %}
+                            <div class="mt-0.5 text-[15px] font-extrabold leading-tight text-deep">Shalat Jumat</div>
+                            <p class="mt-1 text-[11px] font-medium leading-snug text-slate-500">Khotib: <b class="text-deep">{{ row.khotib.nama|default:"-" }}</b> &middot; Imam: <b class="text-deep">{{ row.imam.nama }}</b> &middot; Muadzin: <b class="text-deep">{{ row.muadzin.nama|default:"-" }}</b></p>
+                            {% else %}
+                            <div class="mt-0.5 text-[15px] font-extrabold leading-tight text-rose-700">Jadwal Jumat belum diisi</div>
+                            <p class="mt-1 text-[11px] font-medium leading-snug text-slate-500">Isi di tab Jum'at agar Dzuhur hari Jumat terisi.</p>
+                            {% endif %}
+                        {% elif row.status == 'digantikan' or row.status == 'darurat' %}
+                            <div class="mt-0.5 text-[15px] font-extrabold leading-tight text-deep">{{ row.imam_tampil.nama|default:"-" }} <span class="imam-pill bg-champagne-100 text-champagne-600">(Badal)</span></div>
+                            <p class="mt-1 text-[11px] font-medium leading-snug text-slate-500">Utama: {{ row.imam.nama|default:"-" }}</p>
+                        {% else %}
+                            <div class="mt-0.5 text-[15px] font-extrabold leading-tight text-deep">{{ row.imam.nama|default:"Belum diatur" }}</div>
+                        {% endif %}
+                        {% if not row.imam and row.nonaktif %}
+                        <p class="mt-1 text-[11px] font-semibold leading-snug text-rose-700"><i class="fa-solid fa-triangle-exclamation mr-1 text-[9px]"></i>Petugas nonaktif: {{ row.nonaktif }} &mdash; ganti di tab Aturan.</p>
+                        {% endif %}
+
+                        <div class="mt-1.5 flex flex-wrap items-center gap-1">
+                            <span class="imam-pill bg-sage-50 text-champagne-600">{{ row.label }}</span>
+                            {% if not row.tombol.is_jumat %}
+                                {% if row.tombol.hadir_terbuka %}
+                                <span class="imam-pill bg-emerald-50 text-emerald-700"><i class="fa-solid fa-check text-[8px]"></i>Konfirmasi hadir dibuka s.d. {{ row.tombol.hadir_tutup_jam }}</span>
+                                {% else %}
+                                <span class="imam-pill bg-slate-100 text-slate-500"><i class="fa-solid fa-hourglass-half text-[8px]"></i>Hadir: {{ row.tombol.hadir_buka_jam }}&ndash;{{ row.tombol.hadir_tutup_jam }}</span>
+                                {% endif %}
+                                {% if row.tombol.jendela == 'normal' %}
+                                <span class="imam-pill bg-emerald-50 text-emerald-700"><i class="fa-solid fa-clock text-[8px]"></i>Badal normal &middot; {{ row.tombol.sisa }} mnt lagi</span>
+                                {% elif row.tombol.jendela == 'darurat' %}
+                                <span class="imam-pill bg-rose-50 text-rose-700"><i class="fa-solid fa-triangle-exclamation text-[8px]"></i>Darurat &middot; {{ row.tombol.sisa }} mnt</span>
+                                {% else %}
+                                <span class="imam-pill bg-slate-100 text-slate-500"><i class="fa-solid fa-lock text-[8px]"></i>Ditutup</span>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                        {% if row.override and row.override.alasan and row.status != 'hadir' %}
+                        <p class="mt-1 text-[11px] font-medium leading-snug text-rose-700">Alasan: {{ row.override.alasan }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if row.tombol.is_jumat %}
+                    {% if not row.imam and perms.worship.schedules.edit %}
+                    <div class="mt-2.5 flex gap-1.5 border-t border-slate-100 pt-2.5">
+                        <a href="?tab=jumat" class="btn-imam flex-1">Isi jadwal Jumat</a>
+                    </div>
+                    {% endif %}
+                {% elif row.tombol.aksi %}
+                <div class="mt-2.5 flex flex-wrap gap-1.5 border-t border-slate-100 pt-2.5">
+                    {% for t in row.tombol.aksi %}
+                        {% if not t.aktif %}
+                        <button type="button" class="{{ t.cls }} flex-1 opacity-40 cursor-not-allowed" disabled title="{{ t.alasan|default:'' }}">
+                            {% if t.icon %}<i class="fa-solid {{ t.icon }}"></i>{% endif %}{{ t.label }}
+                        </button>
+                        {% elif t.nama == 'darurat_wa' %}
+                        <a href="https://wa.me/{{ pengurus_wa }}" target="_blank" rel="noopener" class="{{ t.cls }} flex-1"><i class="fa-brands fa-whatsapp"></i>{{ t.label }}</a>
+                        {% elif t.pilihan %}
+                        <form method="post" action="{% url 'worship:imam_aksi' tgl_key row.waktu|lower t.nama %}" class="flex w-full flex-wrap items-center gap-1.5">
+                            {% csrf_token %}
+                            <select name="badal" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs" required>
+                                <option value="">— Pilih pengganti —</option>
+                                {% for o in row.pengganti %}<option value="{{ o.pk }}">{{ o.nama }}</option>{% endfor %}
+                            </select>
+                            {% if t.form_extra == 'alasan' %}
+                            <input type="text" name="alasan" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs" placeholder="Alasan (opsional)">
+                            {% endif %}
+                            <button type="submit" class="{{ t.cls }} flex-1">{% if t.icon %}<i class="fa-solid {{ t.icon }}"></i>{% endif %}{{ t.label }}</button>
+                        </form>
+                        {% else %}
+                        <form method="post" action="{% url 'worship:imam_aksi' tgl_key row.waktu|lower t.nama %}" class="flex flex-1{% if t.form_extra == 'alasan' %} flex-wrap{% endif %}"{% if t.konfirmasi %} onsubmit="return confirm('Yakin? Riwayat tetap tercatat di log.')"{% endif %}>
+                            {% csrf_token %}
+                            {% if t.form_extra == 'alasan' %}
+                            <input type="text" name="alasan" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs mb-1.5" placeholder="Alasan (opsional)">
+                            {% endif %}
+                            <button type="submit" class="{{ t.cls }} flex-1">{% if t.icon %}<i class="fa-solid {{ t.icon }}"></i>{% endif %}{{ t.label }}</button>
+                        </form>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="mt-2.5 border-t border-slate-100 pt-2.5 text-[10px] font-medium text-slate-400"><i class="fa-solid fa-eye mr-1"></i>{{ row.tombol.keterangan|default:"Hanya dapat dilihat" }}</p>
+                {% endif %}
+            </div>
+            {% empty %}
+            <p class="rounded-2xl bg-white/60 p-5 text-center text-xs font-medium text-slate-500">Belum ada data jadwal.</p>
+            {% endfor %}
+        </div>
+
+        <p class="mt-3 px-1 text-[10px] font-medium leading-relaxed text-slate-500"><i class="fa-solid fa-circle-info mr-1"></i><b>Alur aksi</b>: <b>Tandai Hadir</b> adalah komitmen petugas &mdash; dibuka setelah sholat sebelumnya selesai (+20 menit) sampai H-15 menit sebelum azan. <b>Ajukan Badal</b> tersedia bila sisa &ge; 60 menit; kurang dari 60 menit &rarr; jalur darurat (pengelola menunjuk badal). Tombol mengikuti peran: Pengelola semua card (memantau & menunjuk badal darurat), Petugas hanya card miliknya, Sekretaris read-only.</p>
+    </section>
+
+    <div class="space-y-4">
+        <section class="rounded-[24px] bg-white p-4 shadow-sm">
+            <h2 class="text-sm font-extrabold text-deep">Ringkasan Aturan</h2>
+            <ol class="mt-2 space-y-2 text-[11px] font-medium leading-snug text-slate-600">
+                <li><b class="text-deep">1. Jumat &middot; Dzuhur</b> &rarr; Shalat Jumat (khotib &amp; imam dari jadwal DKM).</li>
+                <li><b class="text-deep">2. Kamis &middot; Maghrib &amp; Isya</b> (Malam Jumat) &rarr; pekan ganjil/genap sesuai pengaturan.</li>
+                <li><b class="text-deep">3. Jadwal tetap</b> &rarr; Dzuhur, Ashar, Maghrib, Isya sesuai pengaturan.</li>
+                <li><b class="text-deep">4. Subuh</b> &rarr; rotasi 2 hari mengikuti pola pekan I&ndash;V.</li>
+            </ol>
+        </section>
+
+        <section class="rounded-[24px] bg-white p-4 shadow-sm">
+            <h2 class="text-sm font-extrabold text-deep">Riwayat Badal / Override</h2>
+            {% for ov in riwayat %}
+            <div class="mt-2 rounded-xl bg-sage-50 p-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10px] font-extrabold text-deep">{{ ov.tanggal|date:"d/m/Y" }} &middot; {{ ov.get_waktu_display }}</span>
+                    <span class="imam-pill {% if ov.status == 'hadir' %}bg-emerald-100 text-emerald-800{% elif ov.status == 'menunggu_badal' %}bg-amber-100 text-amber-800{% elif ov.status == 'digantikan' %}bg-sky-50 text-sky-900{% else %}bg-rose-100 text-rose-800{% endif %}">{{ ov.get_status_display }}</span>
+                </div>
+                <p class="mt-1 text-[10px] font-medium leading-snug text-slate-600">Utama: {{ ov.imam_utama.nama|default:"-" }} &rarr; Badal: {{ ov.imam_badal.nama|default:"-" }}</p>
+                {% if ov.alasan %}<p class="text-[10px] font-medium leading-snug text-slate-500">Alasan: {{ ov.alasan }}</p>{% endif %}
+            </div>
+            {% empty %}
+            <p class="mt-2 text-xs text-slate-500">Belum ada override/badal.</p>
+            {% endfor %}
+        </section>
+    </div>
+</div>
+{% endif %}

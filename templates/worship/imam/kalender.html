@@ -1,0 +1,72 @@
+{% load static %}
+<header class="mb-4 flex items-center gap-3">
+    <div class="min-w-0 flex-1">
+        <h2 class="text-sm font-extrabold text-deep">{{ bulan|date:"F Y" }}</h2>
+        <p class="text-[11px] font-medium text-slate-500">Label Pekan I&ndash;V &middot; klik tanggal untuk detail</p>
+    </div>
+    <div class="flex shrink-0 gap-1.5">
+        <a href="?tab=kalender&bulan={{ prev_bulan }}" class="grid h-10 w-10 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Bulan sebelumnya"><i class="fa-solid fa-chevron-left text-xs"></i></a>
+        <a href="?tab=kalender&bulan={{ next_bulan }}" class="grid h-10 w-10 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Bulan berikutnya"><i class="fa-solid fa-chevron-right text-xs"></i></a>
+    </div>
+</header>
+
+<section class="rounded-[28px] bg-sage-100 p-3 md:p-4">
+    <div class="mb-2 flex items-center justify-between gap-2 px-1">
+        <h3 class="text-sm font-extrabold text-deep">{{ bulan|date:"F Y" }}</h3>
+        <span class="imam-pill bg-white text-deep">{{ bulan_rows|length }} hari</span>
+    </div>
+    <div class="no-scrollbar overflow-x-auto rounded-2xl bg-white p-1.5">
+        <table class="imam-kal w-full min-w-[360px] text-[10px]">
+            <thead>
+                <tr class="text-[8px] font-extrabold uppercase tracking-wider text-slate-400">
+                    <th class="text-left">Tanggal</th>
+                    <th>Subuh</th>
+                    <th>Dzuhur</th>
+                    <th>Ashar</th>
+                    <th>Maghrib</th>
+                    <th>Isya</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in bulan_rows %}
+                <tr class="{% if row.is_jumat %}bg-champagne-100/70{% endif %}">
+                    <td class="text-left">
+                        <a href="?tab=harian&tgl={{ row.tanggal|date:'Y-m-d' }}" class="inline-flex items-center gap-1.5">
+                            <span class="grid h-7 w-7 place-items-center rounded-lg bg-white text-[10px] font-extrabold text-deep {% if row.tanggal == today %}ring-2 ring-deep{% endif %}">{{ row.tanggal|date:"j" }}</span>
+                            <span class="block text-left leading-tight">
+                                <span class="block text-[8px] font-bold uppercase text-slate-400">{{ row.tanggal|date:"D" }}</span>
+                                <span class="block text-[8px] font-extrabold text-champagne-600">{{ row.pekan_rom }}</span>
+                            </span>
+                        </a>
+                    </td>
+                    {% for cell in row.cells %}
+                    <td>
+                        {% if cell.override and cell.override.status == 'digantikan' or cell.override and cell.override.status == 'darurat' %}
+                            <span class="cal-pil bg-rose-100 text-rose-800">{{ cell.override.imam_badal.nama|default:"-"|truncatechars:7 }}*</span>
+                        {% elif cell.sumber == 'jumat' %}
+                            <span class="cal-pil bg-deep text-cream-100">{% if cell.imam %}Jumat{% else %}Belum{% endif %}</span>
+                        {% elif cell.override and cell.override.status == 'menunggu_badal' %}
+                            <span class="cal-pil bg-amber-100 text-amber-800">{{ cell.imam.nama|default:"-"|truncatechars:7 }}?</span>
+                        {% elif cell.override and cell.override.status == 'hadir' %}
+                            <span class="cal-pil bg-emerald-100 text-emerald-800">{{ cell.imam.nama|default:"-"|truncatechars:8 }}</span>
+                        {% elif cell.sumber == 'malam_jumat' %}
+                            <span class="cal-pil bg-cream-100 text-champagne-600">{{ cell.imam.nama|default:"-"|truncatechars:8 }}</span>
+                        {% elif cell.sumber == 'subuh' %}
+                            <span class="cal-pil bg-sage-50 text-deep">{{ cell.imam.nama|default:"-"|truncatechars:8 }}</span>
+                        {% else %}
+                            <span class="cal-pil bg-slate-50 text-slate-600">{{ cell.imam.nama|default:"-"|truncatechars:8 }}</span>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="mt-3 flex flex-wrap gap-1.5 text-[9px] font-bold text-slate-500">
+        <span class="imam-pill bg-white text-slate-600"><span class="cal-pil bg-deep text-cream-100">Jumat</span> Shalat Jumat</span>
+        <span class="imam-pill bg-white text-slate-600"><span class="cal-pil bg-cream-100 text-champagne-600">Ahmad</span> Malam Jumat</span>
+        <span class="imam-pill bg-white text-slate-600"><span class="cal-pil bg-sage-50 text-deep">Nazmudin</span> Rotasi Subuh</span>
+        <span class="imam-pill bg-white text-slate-600"><span class="cal-pil bg-slate-50 text-slate-600">Deni</span> Jadwal tetap</span>
+    </div>
+</section>

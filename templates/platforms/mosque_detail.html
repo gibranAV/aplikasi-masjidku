@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load rupiah %}
+{% block title %}{{ masjid.nama }} &middot; Superadmin{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-4xl">
+    <header class="mb-5 flex items-center gap-3">
+        <a href="{% url 'platforms:mosque_list' %}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+        <div class="min-w-0 flex-1">
+            <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-champagne-600">Superadmin &middot; Masjid</p>
+            <h1 class="truncate text-2xl font-extrabold tracking-tight text-deep">{{ masjid.nama }}</h1>
+            <p class="truncate text-sm font-medium text-slate-500">{{ masjid.kota }}{% if masjid.provinsi %}, {{ masjid.provinsi }}{% endif %} &middot; /{{ masjid.slug }}</p>
+        </div>
+        <span class="shrink-0 rounded-full px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wide {% if masjid.status == 'aktif' %}bg-emerald-100 text-emerald-800{% else %}bg-rose-100 text-rose-700{% endif %}">{{ masjid.get_status_display }}</span>
+    </header>
+
+    <div class="mb-4 flex flex-wrap gap-2">
+        <a href="{% url 'platforms:mosque_settings' masjid.pk %}" class="inline-flex items-center gap-1.5 rounded-2xl bg-deep px-4 py-2.5 text-xs font-extrabold text-cream-100 shadow-sm"><i class="fa-solid fa-gear"></i> Pengaturan</a>
+        <a href="{% url 'platforms:mosque_admins' masjid.pk %}" class="inline-flex items-center gap-1.5 rounded-2xl bg-white px-4 py-2.5 text-xs font-extrabold text-deep shadow-sm"><i class="fa-solid fa-user-shield text-champagne-600"></i> Kelola Admin</a>
+        <form method="post" action="{% url 'platforms:mosque_toggle' masjid.pk %}" class="ml-auto">
+            {% csrf_token %}
+            <button class="inline-flex items-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-extrabold {% if masjid.status == 'aktif' %}bg-rose-50 text-rose-700{% else %}bg-emerald-50 text-emerald-700{% endif %}">
+                {% if masjid.status == 'aktif' %}<i class="fa-solid fa-ban"></i> Suspend{% else %}<i class="fa-solid fa-circle-check"></i> Aktifkan{% endif %}
+            </button>
+        </form>
+    </div>
+
+    <div class="mb-4 grid grid-cols-2 gap-2.5 md:grid-cols-4">
+        <div class="rounded-2xl bg-white p-3.5 shadow-sm">
+            <span class="block text-[9px] font-extrabold uppercase tracking-wide text-slate-400">Pengurus</span>
+            <b class="block text-xl font-extrabold text-deep mt-0.5">{{ anggota|length }}</b>
+        </div>
+        <div class="rounded-2xl bg-white p-3.5 shadow-sm">
+            <span class="block text-[9px] font-extrabold uppercase tracking-wide text-slate-400">Total Masuk</span>
+            <b class="block text-base font-extrabold text-emerald-700 mt-0.5">{{ summary.masuk|rupiah }}</b>
+        </div>
+        <div class="rounded-2xl bg-white p-3.5 shadow-sm">
+            <span class="block text-[9px] font-extrabold uppercase tracking-wide text-slate-400">Total Keluar</span>
+            <b class="block text-base font-extrabold text-rose-600 mt-0.5">{{ summary.keluar|rupiah }}</b>
+        </div>
+        <div class="rounded-2xl bg-white p-3.5 shadow-sm">
+            <span class="block text-[9px] font-extrabold uppercase tracking-wide text-slate-400">Transaksi</span>
+            <b class="block text-xl font-extrabold text-deep mt-0.5">{{ summary.jumlah }}</b>
+        </div>
+    </div>
+
+    <div class="mb-4 flex flex-wrap gap-2.5">
+        <div class="flex items-center gap-2 rounded-2xl bg-sage-50 px-3 py-2 text-[11px] font-bold text-slate-600"><i class="fa-solid fa-location-dot text-champagne-600"></i>{% if masjid.lat and masjid.lng %}{{ masjid.lat|floatformat:5 }}, {{ masjid.lng|floatformat:5 }}{% else %}<span class="text-amber-700">Koordinat belum diisi</span>{% endif %}</div>
+        <div class="flex items-center gap-2 rounded-2xl bg-sage-50 px-3 py-2 text-[11px] font-bold text-slate-600"><i class="fa-regular fa-clock text-champagne-600"></i>{{ masjid.get_zona_waktu_display|default:masjid.zona_waktu }}</div>
+    </div>
+
+    <section class="rounded-[24px] bg-white p-4 shadow-sm md:p-5">
+        <h2 class="mb-3 text-sm font-extrabold text-deep">Pengurus &amp; Peran</h2>
+        <div class="divide-y divide-sage-50">
+            {% for a in anggota %}
+            <div class="flex items-center gap-3 py-2.5">
+                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sage-100 text-xs font-extrabold text-deep">{{ a.user.nama|first|upper }}</span>
+                <div class="min-w-0 flex-1">
+                    <p class="truncate text-xs font-bold text-deep">{{ a.user.nama }}</p>
+                    <p class="truncate text-[10.5px] font-medium text-slate-500">{{ a.user.email }}</p>
+                </div>
+                <span class="shrink-0 rounded-full bg-sage-50 px-2.5 py-1 text-[9.5px] font-extrabold text-deep">{{ a.get_peran_display }}</span>
+                <span class="hidden shrink-0 rounded-full px-2 py-0.5 text-[9px] font-bold sm:inline {% if a.status == 'aktif' %}bg-emerald-50 text-emerald-700{% else %}bg-slate-100 text-slate-500{% endif %}">{{ a.get_status_display }}</span>
+            </div>
+            {% empty %}
+            <p class="py-6 text-center text-sm text-slate-500">Belum ada pengurus.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

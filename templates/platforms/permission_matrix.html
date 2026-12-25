@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Matriks Izin &middot; Superadmin{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-5xl">
+    <header class="mb-5 flex items-center gap-3">
+        <a href="{% url 'platforms:settings' %}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+        <div class="min-w-0 flex-1">
+            <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-champagne-600">Superadmin &middot; Platform</p>
+            <h1 class="text-2xl font-extrabold tracking-tight text-deep">Matriks Izin</h1>
+            <p class="truncate text-sm font-medium text-slate-500">Atur hak akses tiap peran. Perubahan berlaku untuk semua masjid.</p>
+        </div>
+    </header>
+
+    {% if messages %}
+    <div class="mb-4 space-y-1.5">
+        {% for m in messages %}
+        <div class="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800"><i class="fa-solid fa-circle-check mr-1"></i>{{ m }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {# Pilih peran #}
+    <form method="get" class="mb-4 rounded-2xl bg-white p-3 shadow-sm">
+        <label class="block text-[10px] font-extrabold uppercase text-slate-500 mb-1.5">Peran yang diatur</label>
+        <div class="flex flex-wrap items-center gap-2">
+            <select name="role" onchange="this.form.submit()" class="flex-1 min-w-[200px] rounded-xl border border-slate-200 bg-sage-50 px-3 py-2.5 text-sm font-bold text-deep outline-none">
+                {% for val, label in roles %}
+                <option value="{{ val }}" {% if val == active_role %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            {% if has_override %}
+            <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-extrabold text-amber-800"><i class="fa-solid fa-pen"></i>Ada override</span>
+            {% else %}
+            <span class="inline-flex items-center gap-1 rounded-full bg-sage-100 px-2.5 py-1 text-[10px] font-extrabold text-deep">Default</span>
+            {% endif %}
+        </div>
+    </form>
+
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="role" value="{{ active_role }}">
+
+        <div class="mb-3 rounded-2xl bg-cream-100 p-3 text-[11px] font-medium text-champagne-600">
+            <i class="fa-solid fa-circle-info mr-1"></i>
+            <b>Default</b> = ikut aturan bawaan sistem. Pilih level lain untuk <b>menimpa</b> default peran ini. "Tidak ada" mencabut akses.
+        </div>
+
+        <div class="space-y-3">
+            {% for group, rows in groups.items %}
+            <section class="rounded-[24px] bg-white p-4 shadow-sm">
+                <h2 class="mb-2 text-[11px] font-extrabold uppercase tracking-wide text-champagne-600">{{ group }}</h2>
+                <div class="divide-y divide-sage-50">
+                    {% for row in rows %}
+                    <div class="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-bold text-deep">{{ row.label }}</p>
+                            <p class="text-[9.5px] font-semibold text-slate-400">Default: {{ row.default }}{% if row.override %} · Override aktif{% endif %}</p>
+                        </div>
+                        <select name="perm_{{ row.key }}" class="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-deep outline-none">
+                            <option value="default" {% if not row.override %}selected{% endif %}>Default ({{ row.default }})</option>
+                            <option value="full" {% if row.override == 'full' %}selected{% endif %}>Penuh</option>
+                            <option value="read" {% if row.override == 'read' %}selected{% endif %}>Baca</option>
+                            <option value="own" {% if row.override == 'own' %}selected{% endif %}>Milik sendiri</option>
+                            <option value="none" {% if row.override == 'none' %}selected{% endif %}>Tidak ada</option>
+                        </select>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endfor %}
+        </div>
+
+        <div class="sticky bottom-3 mt-4 flex gap-2">
+            <button type="submit" class="flex-1 rounded-2xl bg-deep py-3.5 text-sm font-extrabold text-cream-100"><i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Matriks — {{ active_role_label }}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

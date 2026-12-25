@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Ajukan Badal &middot; {{ masjid.nama }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-2xl">
+    <header class="mb-4 flex items-center gap-3">
+        <a href="{% url 'worship:imam' %}?tgl={{ tgl|date:'Y-m-d' }}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+        <div class="min-w-0 flex-1">
+            <h1 class="text-lg font-extrabold text-deep">Ajukan Badal</h1>
+            <p class="truncate text-[11px] font-medium text-slate-500">Batas pelaporan minimal 60 menit sebelum waktu shalat</p>
+        </div>
+    </header>
+
+    <section class="rounded-[28px] bg-deep p-4 text-cream-100 md:p-5">
+        <span class="text-[9px] font-extrabold uppercase tracking-wider text-champagne-300">Pengajuan Badal &middot; {{ tgl|date:"l, d F Y" }}</span>
+        <h2 class="mt-1 text-lg font-extrabold leading-tight text-white">{{ waktu_label }} &middot; {{ jam|time:"H:i" }} WIB</h2>
+        <div class="mt-3 space-y-1.5 text-xs">
+            <div class="flex justify-between gap-3 border-b border-white/10 pb-1.5"><span class="text-emerald-200">Imam utama</span><b class="text-right text-champagne-200">{{ base.imam.nama|default:"Belum diatur" }}</b></div>
+            <div class="flex justify-between gap-3 border-b border-white/10 pb-1.5"><span class="text-emerald-200">Sumber aturan</span><b class="text-right text-champagne-200">{{ base.label }}</b></div>
+            <div class="flex justify-between gap-3"><span class="text-emerald-200">Sisa waktu menuju azan</span><b class="text-right {% if darurat %}text-rose-400{% else %}text-champagne-200{% endif %}">{% if sisa >= 0 %}{% if sisa >= 60 %}{{ sisa }} menit{% else %}{{ sisa }} menit{% endif %}{% else %}lewat {{ sisa }} menit{% endif %}</b></div>
+        </div>
+    </section>
+
+    {% if override and override.status == 'menunggu_badal' %}
+    <section class="mt-4 rounded-[24px] bg-amber-50 p-4">
+        <h3 class="flex items-start gap-2 text-sm font-extrabold text-amber-900"><i class="fa-solid fa-bullhorn mt-0.5"></i> Menunggu badal &mdash; broadcast terkirim</h3>
+        <p class="mt-1.5 text-[11px] font-medium leading-relaxed text-amber-900">Alasan: {{ override.alasan|default:"-" }}. Notifikasi dikirim ke pengurus DKM dan imam lain. Nama di layar utama berubah setelah ada yang mengambil alih.</p>
+        {% if bisa_kelola %}
+        <form method="post" class="mt-3 space-y-2">
+            {% csrf_token %}<input type="hidden" name="aksi" value="ambil">
+            <select name="badal" class="w-full rounded-xl px-3 py-2 text-sm" required>
+                <option value="">— Pilih pengganti —</option>
+                {% for o in officers %}<option value="{{ o.pk }}">{{ o.nama }}</option>{% endfor %}
+            </select>
+            <button class="btn-imam btn-imam-lg">Ambil Alih Tugas</button>
+        </form>
+        <form method="post" class="mt-2">
+            {% csrf_token %}<input type="hidden" name="aksi" value="batal">
+            <button class="btn-imam-soft btn-imam-lg">Batalkan pengajuan</button>
+        </form>
+        {% else %}
+        <p class="mt-2 text-[11px] font-semibold text-amber-900">Menunggu pengurus DKM / imam lain mengambil alih tugas.</p>
+        {% endif %}
+    </section>
+    {% elif override and override.status == 'digantikan' or override and override.status == 'darurat' %}
+    <section class="mt-4 rounded-[24px] bg-white p-4 shadow-sm">
+        <h3 class="text-sm font-extrabold text-deep">Status: {{ override.get_status_display }}</h3>
+        <p class="mt-1 text-[11px] font-medium leading-relaxed text-slate-600">Pengganti: <b>{{ override.imam_badal.nama|default:"-" }}</b> &middot; Alasan: {{ override.alasan|default:"-" }}</p>
+        {% if bisa_kelola %}
+        <form method="post" class="mt-3">
+            {% csrf_token %}<input type="hidden" name="aksi" value="batal">
+            <button class="btn-imam-soft btn-imam-lg">Kembalikan ke terjadwal</button>
+        </form>
+        {% endif %}
+    </section>
+    {% elif darurat %}
+    <section class="mt-4 rounded-[24px] bg-rose-50 p-4">
+        <h3 class="flex items-start gap-2 text-sm font-extrabold text-rose-900"><i class="fa-solid fa-triangle-exclamation mt-0.5"></i> Peringatan darurat &mdash; kurang dari 60 menit</h3>
+        <p class="mt-1.5 text-[11px] font-medium leading-relaxed text-rose-900">Pengajuan badal normal tidak dapat diproses karena sisa waktu kurang dari 60 menit. Segera hubungi pengurus DKM yang berada di masjid.</p>
+        {% if pengurus_wa %}
+        <a href="https://wa.me/{{ pengurus_wa }}?text=Assalamu%27alaikum%2C%20saya%20{{ base.imam.nama|urlencode }}%20berhalangan%20untuk%20{{ waktu_label }}%20{{ tgl|date:'Y-m-d' }}%20{{ jam|time:'H:i' }}%20WIB.%20Mohon%20bantuan%20badal%20darurat." target="_blank" rel="noopener" class="btn-imam-danger mt-3 w-full py-3"><i class="fa-brands fa-whatsapp"></i> Hubungi Pengurus DKM</a>
+        {% endif %}
+        {% if bisa_kelola %}
+        <form method="post" class="mt-3 space-y-2 rounded-2xl bg-white/70 p-3">
+            {% csrf_token %}<input type="hidden" name="aksi" value="darurat">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Catat Pengambilalihan (pengurus / imam di tempat)</p>
+            <select name="badal" class="w-full rounded-xl px-3 py-2 text-sm" required>
+                <option value="">— Pilih pengganti —</option>
+                {% for o in officers %}<option value="{{ o.pk }}">{{ o.nama }}</option>{% endfor %}
+            </select>
+            <input type="text" name="alasan" class="w-full rounded-xl px-3 py-2 text-sm" placeholder="Alasan (mis. imam belum hadir saat iqamah)">
+            <button class="btn-imam btn-imam-lg">Catat Badal Darurat</button>
+        </form>
+        {% endif %}
+    </section>
+    {% else %}
+    <section class="mt-4 rounded-[24px] bg-white p-4 shadow-sm">
+        <h3 class="text-sm font-extrabold text-deep">Ajukan Badal (&ge; 60 menit sebelum azan)</h3>
+        <p class="mt-1 text-[11px] font-medium leading-relaxed text-slate-500">Setelah diajukan, sistem membroadcast notifikasi ke pengurus DKM &amp; imam lain dan tombol <b>Ambil Alih Tugas</b> aktif.</p>
+        <form method="post" class="mt-3 space-y-2">
+            {% csrf_token %}<input type="hidden" name="aksi" value="badal">
+            <textarea name="alasan" rows="2" class="w-full rounded-xl px-3 py-2 text-sm" placeholder="Alasan berhalangan (mis. sakit, dinas luar kota)" required></textarea>
+            <button class="btn-imam btn-imam-lg">Ajukan Badal</button>
+        </form>
+    </section>
+    {% if bisa_kelola %}
+    <section class="mt-4 rounded-[24px] bg-white p-4 shadow-sm">
+        <h3 class="text-sm font-extrabold text-deep">Catat Pengambilalihan oleh Pengurus</h3>
+        <p class="mt-1 text-[11px] font-medium leading-relaxed text-slate-500">Dipakai bila imam utama berhalangan mendadak dan pengurus menunjuk pengganti.</p>
+        <form method="post" class="mt-3 space-y-2">
+            {% csrf_token %}<input type="hidden" name="aksi" value="ambil">
+            <select name="badal" class="w-full rounded-xl px-3 py-2 text-sm" required>
+                <option value="">— Pilih pengganti —</option>
+                {% for o in officers %}<option value="{{ o.pk }}">{{ o.nama }}</option>{% endfor %}
+            </select>
+            <button class="btn-imam-soft btn-imam-lg">Tunjuk &amp; Catat Pengganti</button>
+        </form>
+    </section>
+    {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

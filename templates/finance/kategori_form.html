@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mx-auto max-w-lg">
+    <header class="mb-4 flex items-center gap-3">
+        <a href="{% url urls.pengaturan %}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+        <div class="min-w-0 flex-1">
+            <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-champagne-600">Masjid ku &middot; Keuangan</p>
+            <h1 class="text-lg font-extrabold leading-tight tracking-tight text-deep">Tambah Kategori Dana</h1>
+        </div>
+    </header>
+
+    <form method="post" class="space-y-3">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <section class="rounded-[24px] bg-white p-4 shadow-sm">
+            <h2 class="mb-3 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-tags text-champagne-500"></i> Data Kategori</h2>
+            <div class="space-y-3">
+                {% include "partials/form_field.html" with field=form.nama label="Nama Kategori" %}
+                {% include "partials/form_segmented.html" with field=form.jenis label="Jenis Dana" cols=3 %}
+                <label class="flex items-center justify-between gap-3 rounded-2xl bg-sage-50 px-3.5 py-3">
+                    <span class="text-xs font-bold text-slate-700">{{ form.is_active.label }}</span>
+                    {{ form.is_active }}
+                </label>
+            </div>
+        </section>
+        <button type="submit" class="w-full rounded-2xl bg-deep py-3.5 text-sm font-extrabold text-cream-100"><i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Kategori</button>
+        <a href="{% url urls.pengaturan %}" class="block w-full rounded-2xl bg-white py-3.5 text-center text-sm font-extrabold text-deep shadow-sm">Batal</a>
+    </form>
+</div>
+{% endblock %}

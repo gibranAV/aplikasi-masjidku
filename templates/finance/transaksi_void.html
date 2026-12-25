@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load rupiah %}
+{% block content %}
+<div class="mx-auto max-w-lg">
+    <header class="mb-4 flex items-center gap-3">
+        <a href="{% url urls.transaksi_list %}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+        <div class="min-w-0 flex-1">
+            <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-champagne-600">Masjid ku &middot; Keuangan</p>
+            <h1 class="text-lg font-extrabold leading-tight tracking-tight text-deep">Batalkan Transaksi</h1>
+        </div>
+    </header>
+
+    <div class="mb-3 rounded-[24px] bg-rose-50 p-4">
+        <div class="flex items-center gap-3">
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-rose-600"><i class="fa-solid fa-ban"></i></span>
+            <div class="min-w-0">
+                <p class="text-[10px] font-extrabold uppercase tracking-wider text-rose-500">Void transaksi</p>
+                <p class="mt-0.5 text-xs font-extrabold text-rose-900">{{ objek.kategori.nama }} &middot; {{ objek.nominal|rupiah }}</p>
+                <p class="text-[10px] font-semibold text-rose-700">{{ objek.tanggal|date:"d M Y" }}{% if objek.keterangan %} &middot; {{ objek.keterangan }}{% endif %}</p>
+            </div>
+        </div>
+    </div>
+
+    <form method="post" class="space-y-3">
+        {% csrf_token %}
+        <section class="rounded-[24px] bg-white p-4 shadow-sm">
+            <label for="alasan" class="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Alasan dibatalkan</label>
+            <textarea name="alasan" id="alasan" rows="3" class="w-full rounded-xl border border-slate-200 bg-sage-50 px-3 py-2.5 text-sm outline-none focus:border-emerald-700 focus:bg-white" placeholder="mis. salah input nominal" required></textarea>
+            <p class="mt-2 text-[10px] font-medium text-rose-600"><i class="fa-solid fa-circle-info mr-1"></i>Transaksi void tetap tersimpan sebagai riwayat dan tidak dihitung dalam saldo.</p>
+        </section>
+        <button type="submit" class="w-full rounded-2xl bg-rose-600 py-3.5 text-sm font-extrabold text-white"><i class="fa-solid fa-ban mr-1.5"></i> Tandai sebagai Void</button>
+        <a href="{% url urls.transaksi_list %}" class="block w-full rounded-2xl bg-white py-3.5 text-center text-sm font-extrabold text-deep shadow-sm">Batal</a>
+    </form>
+</div>
+{% endblock %}

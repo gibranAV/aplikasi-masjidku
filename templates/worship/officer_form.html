@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Petugas Ibadah{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-lg">
+    <header class="mb-4 flex items-center gap-3">
+        <a href="{% url 'worship:officers' %}?kategori={{ kategori }}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+        <div class="min-w-0 flex-1">
+            <h1 class="text-lg font-extrabold text-deep">{{ action }} Petugas</h1>
+            <p class="truncate text-[11px] font-medium text-slate-500">{{ masjid.nama }}</p>
+        </div>
+    </header>
+
+    <nav class="imam-tabs mb-4" aria-label="Kelompok petugas">
+        <a href="?kategori=harian" class="{% if kategori == 'harian' %}is-active{% endif %}"><i class="fa-solid fa-calendar-day"></i>Petugas Harian</a>
+        <a href="?kategori=jumat" class="{% if kategori == 'jumat' %}is-active{% endif %}"><i class="fa-solid fa-mosque"></i>Petugas Jum'at</a>
+    </nav>
+
+    <form method="post" enctype="multipart/form-data" class="space-y-3" novalidate>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <section class="rounded-[24px] bg-white p-4 shadow-sm">
+            <h2 class="mb-3 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-user text-champagne-500"></i> Identitas Petugas</h2>
+            <div class="space-y-3">
+                {% include "partials/form_segmented.html" with field=form.kategori label="Kelompok Petugas" cols=2 %}
+                {% include "partials/form_field.html" with field=form.nama label="Nama lengkap" %}
+                {% include "partials/form_field.html" with field=form.peran label="Peran" %}
+                <p class="text-[10px] font-medium leading-relaxed text-slate-400 -mt-1">Pilihan peran menyesuaikan kelompok: Harian &rarr; Imam/Muadzin/Bilal; Jum'at &rarr; Khotib/Imam/Muadzin.</p>
+                {% include "partials/form_field.html" with field=form.kontak label="Kontak / WhatsApp" %}
+                {% include "partials/form_field.html" with field=form.user label="Akun pengguna tertaut (opsional)" %}
+                {% include "partials/form_field.html" with field=form.foto label="Foto (opsional)" %}
+            </div>
+        </section>
+
+        <section class="rounded-[24px] bg-white p-4 shadow-sm">
+            <h2 class="mb-3 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-toggle-on text-champagne-500"></i> Status</h2>
+            <label class="flex items-center justify-between gap-3 rounded-2xl bg-sage-50 px-3.5 py-3">
+                <span class="text-xs font-bold text-slate-700">{{ form.is_active.label }}</span>
+                {{ form.is_active }}
+            </label>
+            {{ form.is_active.errors }}
+        </section>
+
+        {% if dipakai %}
+        <div class="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-[11px] font-semibold leading-snug text-amber-900">
+            <i class="fa-solid fa-link mt-0.5"></i><span>Dipakai di: {{ dipakai|join:", " }}. Petugas ini tidak dapat dihapus atau dipindah kelompok; nonaktifkan saja bila tidak bertugas lagi.</span>
+        </div>
+        {% endif %}
+
+        {% if perms.worship.officers.edit %}
+        <button type="submit" class="btn-imam w-full px-4 py-3.5 text-xs"><i class="fa-solid fa-floppy-disk"></i> Simpan Petugas</button>
+        {% endif %}
+        <a href="{% url 'worship:officers' %}?kategori={{ kategori }}" class="btn-imam-soft block w-full px-4 py-3.5 text-center text-xs">Batal</a>
+    </form>
+
+    {% if objek and perms.worship.officers.edit %}
+    <form method="post" action="{% url 'worship:officer_delete' objek.pk %}" class="mt-2" onsubmit="return confirm('Hapus petugas ini?')">
+        {% csrf_token %}
+        <button type="submit" class="btn-imam-danger w-full px-4 py-3.5 text-xs"><i class="fa-solid fa-trash"></i> Hapus Petugas</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var peranPerKategori = {
+        harian: [["imam", "Imam"], ["muadzin", "Muadzin"], ["bilal", "Bilal"]],
+        jumat: [["khotib", "Khotib"], ["imam", "Imam Jum'at"], ["muadzin", "Muadzin"]]
+    };
+    var kategoriInputs = document.querySelectorAll('input[name="kategori"]');
+    var peran = document.getElementById('id_peran');
+    if (!peran || !kategoriInputs.length) return;
+
+    function currentKategori() {
+        var checked = document.querySelector('input[name="kategori"]:checked');
+        return checked ? checked.value : 'harian';
+    }
+
+    function renderPeran() {
+        var kat = currentKategori();
+        var current = peran.value;
+        var opts = peranPerKategori[kat] || peranPerKategori.harian;
+        peran.innerHTML = '';
+        opts.forEach(function (pair) {
+            var o = document.createElement('option');
+            o.value = pair[0];
+            o.textContent = pair[1];
+            if (pair[0] === current) o.selected = true;
+            peran.appendChild(o);
+        });
+    }
+
+    kategoriInputs.forEach(function (input) {
+        input.addEventListener('change', renderPeran);
+    });
+})();
+</script>
+{% endblock %}

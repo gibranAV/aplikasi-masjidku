@@ -1,0 +1,12 @@
+{% comment %}Field nominal rupiah dengan prefix "Rp" yang tidak menimpa teks.{% endcomment %}
+<div class="{{ wrapper_class|default:'sm:col-span-2' }}">
+    <label for="{{ field.id_for_label }}" class="mb-1.5 flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+        {{ label|default:"Nominal" }}{% if field.field.required %}<span class="text-champagne-600">*</span>{% endif %}
+    </label>
+    <div class="relative">
+        <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center rounded-l-xl border-r border-slate-200 bg-sage-50 px-3.5 text-xs font-extrabold text-slate-500">Rp</span>
+        <div class="rupiah-field">{{ field }}</div>
+    </div>
+    {% if field.help_text %}<p class="helptext">{{ field.help_text }}</p>{% endif %}
+    {{ field.errors }}
+</div>

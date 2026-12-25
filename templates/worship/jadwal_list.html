@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mx-auto max-w-4xl">
+    <header class="mb-4 flex items-center gap-3">
+        <a href="{% url 'worship:dashboard' %}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+        <div class="min-w-0 flex-1">
+            <h1 class="text-lg font-extrabold text-deep">Jadwal Sholat</h1>
+            <p class="truncate text-xs font-medium text-slate-500">{{ masjid.nama }}</p>
+        </div>
+        {% if tanggal != today %}<a href="{% url 'worship:jadwal_list' %}" class="shrink-0 rounded-xl bg-cream-100 px-3 py-2 text-[10px] font-extrabold uppercase text-champagne-600">Hari ini</a>{% endif %}
+    </header>
+
+    <div class="mb-3 flex items-center gap-2">
+        <a href="{% if prev_date %}?tanggal={{ prev_date.tanggal|date:'Y-m-d' }}{% else %}#{% endif %}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm {% if not prev_date %}pointer-events-none opacity-40{% endif %}" aria-label="Tanggal sebelumnya"><i class="fa-solid fa-chevron-left text-xs"></i></a>
+        <form method="get" class="flex min-w-0 flex-1 items-center gap-1.5 rounded-2xl bg-white p-1.5 shadow-sm">
+            <i class="fa-regular fa-calendar pl-1.5 text-xs text-slate-400"></i>
+            <input type="date" name="tanggal" value="{{ tanggal|date:'Y-m-d' }}" class="min-w-0 flex-1 border-0 bg-transparent px-1 py-1 text-xs font-bold text-deep focus:ring-0">
+            <button type="submit" class="shrink-0 rounded-xl bg-deep px-3 py-1.5 text-[10px] font-extrabold text-cream-100">Tampilkan</button>
+        </form>
+        <a href="{% if next_date %}?tanggal={{ next_date.tanggal|date:'Y-m-d' }}{% else %}#{% endif %}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm {% if not next_date %}pointer-events-none opacity-40{% endif %}" aria-label="Tanggal berikutnya"><i class="fa-solid fa-chevron-right text-xs"></i></a>
+    </div>
+
+    {% if jadwal %}
+    <section class="rounded-[28px] bg-sage-100 p-4 md:p-6">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+                <span class="inline-flex rounded-full bg-white px-2.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-champagne-600">{{ hijri.teks }}</span>
+                <h2 class="mt-1.5 text-xl font-extrabold tracking-tight text-deep md:text-2xl">{{ tanggal|date:"l, d F Y" }}</h2>
+                <p class="text-[11px] font-semibold text-slate-500">
+                    {% if status %}
+                        {% if status.next %}Berikutnya {{ status.next.0|title }} {{ status.next.1 }}{% elif status.current %}Waktu {{ status.current.0|title }} sedang berjalan{% else %}Waktu sholat hari ini telah usai{% endif %}
+                        {% if status.current %}&middot; sedang {{ status.current.0|title }} ({{ status.current.1 }}){% endif %}
+                    {% else %}
+                        Riwayat jadwal tersimpan
+                    {% endif %}
+                </p>
+            </div>
+            <div class="flex flex-col items-end gap-1.5">
+                {% if next_target %}<span id="prayerCountdown" data-target="{{ next_target|date:'c' }}" class="rounded-xl bg-deep px-3 py-1.5 text-xs font-extrabold text-cream-100">- --:--:--</span>{% endif %}
+                <span class="rounded-xl bg-white px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-wide text-deep">{{ jadwal.get_source_display }}</span>
+            </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-4 gap-1.5">
+            {% for t in times %}
+            <div class="rounded-xl bg-white px-1 py-2 text-center {% if t.is_next %}ring-2 ring-deep{% endif %}">
+                <span class="block text-[9px] font-bold uppercase tracking-wide text-slate-400">{{ t.label }}</span>
+                <span class="block text-xs font-extrabold text-deep">{{ t.time }}</span>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if perms.worship.schedules.edit %}
+        <div class="mt-3 flex flex-wrap gap-2">
+            <a href="{% url 'worship:jadwal_refresh' %}?tanggal={{ tanggal|date:'Y-m-d' }}" class="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-deep px-4 py-3 text-xs font-extrabold text-cream-100"><i class="fa-solid fa-rotate"></i> Segarkan dari API</a>
+            <a href="{% url 'worship:jadwal_edit' jadwal.pk %}" class="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-white px-4 py-3 text-xs font-extrabold text-deep"><i class="fa-solid fa-pen"></i> Sunting Manual</a>
+        </div>
+        {% endif %}
+        {% if jadwal.fetched_at %}<p class="mt-2 text-right text-[9px] font-medium text-slate-400">Terakhir diambil {{ jadwal.fetched_at|date:"d M Y H:i" }}</p>{% endif %}
+    </section>
+    {% else %}
+    <section class="rounded-[28px] bg-sage-100 p-6 text-center">
+        <div class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-white text-deep"><i class="fa-solid fa-clock text-lg"></i></div>
+        <p class="mt-3 text-sm font-extrabold text-deep">Belum ada jadwal untuk {{ tanggal|date:"d M Y" }}</p>
+        <p class="mt-1 text-[11px] font-medium text-slate-500">Ambil jadwal dari API menggunakan koordinat masjid, atau isi manual.</p>
+        {% if perms.worship.schedules.edit %}
+        <a href="{% url 'worship:jadwal_refresh' %}?tanggal={{ tanggal|date:'Y-m-d' }}" class="mt-3 inline-flex items-center gap-2 rounded-2xl bg-deep px-4 py-2.5 text-xs font-extrabold text-cream-100"><i class="fa-solid fa-rotate"></i> Ambil dari API</a>
+        {% endif %}
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var el = document.getElementById('prayerCountdown');
+    if (!el) return;
+    var target = new Date(el.dataset.target).getTime();
+    function tick() {
+        var diff = target - Date.now();
+        if (diff <= 0) { el.textContent = 'Waktu sholat'; return; }
+        var h = Math.floor(diff / 3600000);
+        var m = Math.floor((diff % 3600000) / 60000);
+        var s = Math.floor((diff % 60000) / 1000);
+        el.textContent = '- ' + [h, m, s].map(function (v) { return String(v).padStart(2, '0'); }).join(':');
+        setTimeout(tick, 1000);
+    }
+    tick();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "public/base.html" %}
+{% block title %}Tasbih Digital - {{ masjid.nama }}{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto">
+    <h1 class="text-2xl md:text-3xl font-extrabold text-emerald-950 mb-2 text-center">Tasbih Digital</h1>
+    <p class="text-slate-600 text-sm mb-6 text-center">Subhanallah &middot; Alhamdulillah &middot; Allahu Akbar</p>
+    <div class="bg-white rounded-3xl shadow-md border border-emerald-100 p-8 text-center">
+        <div id="tasbih-count" class="font-arabic text-7xl font-extrabold text-emerald-950 mb-2">0</div>
+        <div id="tasbih-dzikir" class="text-sm font-bold text-champagne-600 mb-6">Subhanallah</div>
+        <button id="tasbih-btn" class="w-40 h-40 rounded-full bg-emerald-950 text-champagne-300 font-extrabold text-lg shadow-xl active:scale-95 transition-transform mb-4">BACA</button>
+        <div class="flex justify-center gap-3">
+            <button id="tasbih-target" class="px-4 py-2 rounded-xl bg-champagne-100 text-emerald-900 font-bold text-sm">Target 33</button>
+            <button id="tasbih-reset" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">Reset</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function(){
+    let count = 0, target = 33;
+    const dzikir = ['Subhanallah', 'Alhamdulillah', 'Allahu Akbar'];
+    let idx = 0;
+    const countEl = document.getElementById('tasbih-count');
+    const dzikirEl = document.getElementById('tasbih-dzikir');
+    document.getElementById('tasbih-btn').addEventListener('click', () => {
+        count++;
+        if (count >= target) { count = 0; idx = (idx + 1) % dzikir.length; dzikirEl.textContent = dzikir[idx]; }
+        countEl.textContent = count;
+        if (navigator.vibrate) navigator.vibrate(20);
+        try { const n = parseInt(localStorage.getItem('tasbih_total') || '0') + 1; localStorage.setItem('tasbih_total', n); } catch (e) {}
+    });
+    document.getElementById('tasbih-reset').addEventListener('click', () => { count = 0; countEl.textContent = 0; });
+    document.getElementById('tasbih-target').addEventListener('click', (e) => {
+        target = target === 33 ? 99 : 33;
+        e.target.textContent = 'Target ' + target;
+    });
+})();
+</script>
+{% endblock %}

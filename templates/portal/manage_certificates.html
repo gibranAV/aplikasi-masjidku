@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-6 lg:px-8 lg:py-12">
+    <div class="bg-white rounded-3xl shadow-xl border border-emerald-100/60 p-6 md:p-10">
+        <div class="flex items-center justify-between mb-6">
+            <h1 class="font-extrabold text-emerald-950 text-lg lg:text-xl">Sertifikat Wakaf Digital</h1>
+            <a href="{% url 'portal:certificate_add' %}" class="inline-flex items-center gap-2 py-2 px-4 rounded-xl bg-emerald-950 text-champagne-300 font-bold text-sm hover:bg-emerald-900">+ Buat Sertifikat</a>
+        </div>
+        <div class="space-y-3">
+            {% for c in sertifikat %}
+            <a href="{% url 'portal:certificate_detail' c.pk %}" class="block bg-white p-4 rounded-xl shadow-sm border border-emerald-50/40 hover:bg-emerald-50">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="font-semibold text-emerald-950">{{ c.nama_wakif }}</div>
+                        <div class="text-xs text-slate-500">{{ c.nomor }} &middot; {{ c.tanggal|date:"d M Y" }}</div>
+                    </div>
+                    <span class="text-[10px] font-bold {% if c.status == 'aktif' %}text-emerald-700{% else %}text-rose-700{% endif %}">{{ c.get_status_display }}</span>
+                </div>
+            </a>
+            {% empty %}
+            <p class="text-sm text-slate-500">Belum ada sertifikat wakaf.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

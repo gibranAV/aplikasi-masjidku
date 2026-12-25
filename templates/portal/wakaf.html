@@ -1,0 +1,41 @@
+{% extends "public/base.html" %}
+{% load rupiah %}
+{% block title %}Wakaf - {{ masjid.nama }}{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <h1 class="text-2xl md:text-3xl font-extrabold text-emerald-950 mb-2">Wakaf Digital</h1>
+    <p class="text-slate-600 text-sm mb-6">{{ masjid.nama }}</p>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+        <div class="bg-emerald-950 text-champagne-100 rounded-2xl p-6">
+            <div class="text-xs font-bold uppercase tracking-wider text-champagne-300">Total Wakaf</div>
+            <div class="text-2xl font-extrabold text-white mt-1">{{ total|rupiah }}</div>
+        </div>
+        <div class="bg-white rounded-2xl p-6 border border-emerald-100">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Jumlah Wakif</div>
+            <div class="text-2xl font-extrabold text-emerald-950 mt-1">{{ sertifikat|length }}</div>
+        </div>
+        <div class="bg-white rounded-2xl p-6 border border-emerald-100">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Program</div>
+            <div class="text-2xl font-extrabold text-emerald-950 mt-1">Wakaf Produktif</div>
+        </div>
+    </div>
+    <h2 class="text-lg font-extrabold text-emerald-950 mb-4">Daftar Wakif</h2>
+    <div class="space-y-3">
+        {% for s in sertifikat %}
+        <div class="bg-white rounded-2xl p-4 border border-emerald-100 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <div class="font-semibold text-emerald-950">{{ s.nama_wakif }}</div>
+                <div class="text-xs text-slate-500">{{ s.nomor }} &middot; {{ s.tanggal|date:"d M Y" }}</div>
+                {% if s.keterangan %}<div class="text-sm text-slate-600 mt-1">{{ s.keterangan }}</div>{% endif %}
+            </div>
+            <div class="text-right">
+                {% if s.nominal %}<div class="font-bold text-emerald-900">{{ s.nominal|rupiah }}</div>{% endif %}
+                <a href="{% url 'portal:sertifikat_verify' s.kode_verifikasi %}" class="text-xs font-bold text-champagne-600 hover:underline">Lihat Sertifikat</a>
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-slate-500 text-sm">Belum ada data wakif terdaftar.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

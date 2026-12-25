@@ -1,0 +1,129 @@
+{% load rupiah %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Laporan Keuangan {{ masjid.nama }}</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 24px; font-family: "Segoe UI", Arial, sans-serif; font-size: 12px; color: #0f172a; background: #fff; }
+        .sheet { max-width: 800px; margin: 0 auto; }
+        header { border-bottom: 3px double #042F24; padding-bottom: 12px; margin-bottom: 14px; text-align: center; }
+        h1 { margin: 0; font-size: 18px; color: #042F24; }
+        .muted { color: #64748b; font-size: 11px; }
+        .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 10px 0 14px; font-size: 11px; }
+        .cards { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+        .card { flex: 1; min-width: 140px; border: 1px solid #d1d5db; border-radius: 8px; padding: 10px; }
+        .card span { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #64748b; }
+        .card b { display: block; margin-top: 2px; font-size: 15px; color: #042F24; }
+        h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #042F24; margin: 18px 0 6px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; }
+        th { background: #042F24; color: #F3E7C4; font-size: 10px; text-transform: uppercase; }
+        tfoot td { background: #f1f5f9; font-weight: 700; }
+        .right { text-align: right; }
+        .ttd { display: flex; justify-content: space-between; gap: 24px; margin-top: 36px; }
+        .ttd div { flex: 1; max-width: 220px; text-align: center; }
+        .ttd .line { margin-top: 52px; border-top: 1px solid #334155; padding-top: 4px; font-weight: 600; }
+        .actions { max-width: 800px; margin: 0 auto 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn { display: inline-block; border: 0; border-radius: 10px; padding: 10px 16px; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; }
+        .btn-primary { background: #042F24; color: #E5CE8C; }
+        .btn-ghost { background: #e2e8f0; color: #0f172a; }
+        @media print {
+            body { padding: 0; font-size: 11px; }
+            .actions { display: none; }
+            @page { size: A4; margin: 14mm; }
+            tr { break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <div class="actions">
+        <button class="btn btn-primary" onclick="window.print()">&#128424; Cetak / Simpan PDF</button>
+        <a class="btn btn-ghost" href="{% url urls.laporan %}">Kembali</a>
+    </div>
+
+    <div class="sheet">
+        <header>
+            <h1>{{ masjid.nama }}</h1>
+            <div class="muted">
+                {{ masjid.alamat }}{% if masjid.kota %}, {{ masjid.kota }}{% endif %}{% if masjid.provinsi %}, {{ masjid.provinsi }}{% endif %}
+            </div>
+            <div style="margin-top:8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">Laporan Keuangan Masjid</div>
+        </header>
+
+        <div class="meta">
+            <span>Periode: <b>{% if dari %}{{ dari|date:"d M Y" }}{% else %}Awal data{% endif %} &ndash; {% if sampai %}{{ sampai|date:"d M Y" }}{% else %}{% now "d M Y" %}{% endif %}</b></span>
+            <span>Jenis: <b>{{ jenis|default:"Semua" }}</b> &middot; Dicetak: {% now "d M Y H:i" %}</span>
+        </div>
+
+        <div class="cards">
+            <div class="card"><span>Total Masuk</span><b>{{ masuk|rupiah }}</b></div>
+            <div class="card"><span>Total Keluar</span><b>{{ keluar|rupiah }}</b></div>
+            <div class="card"><span>Saldo</span><b>{{ saldo|rupiah }}</b></div>
+        </div>
+
+        <h2>Ringkasan per Kategori</h2>
+        <table>
+            <thead><tr><th>Kategori</th><th class="right">Total (Rp)</th></tr></thead>
+            <tbody>
+                {% for d in per_kategori %}
+                <tr><td>{{ d.kategori__nama }}</td><td class="right">{{ d.total|ribuan }}</td></tr>
+                {% empty %}
+                <tr><td colspan="2" class="muted">Belum ada data.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h2>Detail Transaksi</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Tgl</th>
+                    <th>Jenis</th>
+                    <th>Kategori</th>
+                    <th>Unit</th>
+                    <th>Keterangan</th>
+                    <th class="right">Nominal (Rp)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in transactions %}
+                <tr>
+                    <td>{{ t.tanggal|date:"d/m/Y" }}</td>
+                    <td>{{ t.get_jenis_display }}</td>
+                    <td>{{ t.kategori.nama }}</td>
+                    <td>{{ t.unit.nama|default:"-" }}</td>
+                    <td>{{ t.keterangan|default:"-" }}</td>
+                    <td class="right">{{ t.nominal|ribuan }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="muted">Belum ada transaksi pada periode ini.</td></tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5">Saldo periode</td>
+                    <td class="right">{{ saldo|ribuan }}</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div class="ttd">
+            <div>
+                <div>Mengetahui,<br>Ketua DKM</div>
+                <div class="line">(............................)</div>
+            </div>
+            <div>
+                <div>Dibuat oleh,<br>Bendahara</div>
+                <div class="line">{{ request.user.nama }}</div>
+            </div>
+        </div>
+    </div>
+
+    {% if autoprint %}
+    <script>window.addEventListener("load", function () { window.print(); });</script>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,56 @@
+{% if not perms.worship.schedules.edit %}
+<div class="rounded-[24px] bg-amber-50 p-4 text-[11px] font-semibold text-amber-900">
+    <i class="fa-solid fa-lock mr-1"></i> Anda hanya dapat melihat pengaturan ini. Perubahan aturan memerlukan hak edit jadwal ibadah.
+</div>
+{% endif %}
+
+<form method="post" action="{% url 'worship:imam_pengaturan_simpan' %}" class="space-y-4">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <section class="rounded-[24px] bg-white p-4 shadow-sm">
+        <h2 class="mb-3 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-user-tie text-champagne-500"></i> Jadwal Tetap (Prioritas 3)</h2>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {% include "partials/form_field.html" with field=form.tetap_dzuhur label="Dzuhur" %}
+            {% include "partials/form_field.html" with field=form.tetap_ashar label="Ashar" %}
+            {% include "partials/form_field.html" with field=form.tetap_maghrib label="Maghrib" %}
+            {% include "partials/form_field.html" with field=form.tetap_isya label="Isya" %}
+        </div>
+        <p class="mt-2 text-[10px] font-medium leading-relaxed text-slate-400">Dzuhur berlaku Senin&ndash;Kamis, Sabtu&ndash;Minggu; Ashar setiap hari; Maghrib &amp; Isya Senin&ndash;Rabu, Jumat&ndash;Minggu. Kamis Maghrib/Isya &amp; Jumat Dzuhur diambil alih prioritas di atasnya.</p>
+    </section>
+
+    <section class="rounded-[24px] bg-white p-4 shadow-sm">
+        <h2 class="mb-3 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-moon text-champagne-500"></i> Malam Jumat &mdash; Kamis Maghrib &amp; Isya (Prioritas 2)</h2>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {% include "partials/form_field.html" with field=form.malam_ganjil label="Pekan Ganjil (I, III, V)" %}
+            {% include "partials/form_field.html" with field=form.malam_genap label="Pekan Genap (II, IV)" %}
+        </div>
+    </section>
+
+    <section class="rounded-[24px] bg-white p-4 shadow-sm">
+        <h2 class="mb-3 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-arrows-rotate text-champagne-500"></i> Pola Rotasi Subuh (Prioritas 4)</h2>
+        <div class="space-y-2.5">
+            {% for pekan in subuh_pekan %}
+            <div class="rounded-2xl bg-sage-50 p-3">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-xs font-extrabold text-deep">Pekan {{ pekan.roman }}</p>
+                    <span class="imam-pill bg-white text-champagne-600">{{ pekan.parity }}</span>
+                </div>
+                <div class="imam-subuh-grid mt-2">
+                    {% for day in pekan.days %}
+                    <div>
+                        <span class="mb-1 block text-[8px] font-extrabold uppercase tracking-wider text-slate-400">{{ day.hari }}</span>
+                        {{ day.field }}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <p class="mt-2 text-[10px] font-medium leading-relaxed text-slate-400">Pekan V mengikuti pola Pekan I (bulan dengan tanggal 29&ndash;31).</p>
+    </section>
+
+    {% if perms.worship.schedules.edit %}
+    <button type="submit" class="btn-imam w-full px-4 py-3.5 text-xs"><i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan</button>
+    {% endif %}
+</form>

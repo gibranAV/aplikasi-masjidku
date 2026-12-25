@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Naskah Khutbah &middot; {{ masjid.nama }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-5xl">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <a href="{% url 'worship:dashboard' %}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+            <h1 class="text-xl font-extrabold tracking-tight text-deep">Naskah Khutbah</h1>
+        </div>
+        {% if perms.worship.khutbah.edit %}
+        <a href="{% url 'worship:khutbah_editor_list' %}" class="btn-imam shrink-0"><i class="fa-solid fa-pen-nib"></i> Editor</a>
+        {% endif %}
+    </div>
+
+    <nav class="kh-tabs" role="tablist" aria-label="Kategori khutbah">
+        {% for t in tabs %}
+        <a href="?kategori={{ t.key }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="{% if t.active %}on{% endif %}"><i class="fa-solid {% if t.key == 'jumat' %}fa-mosque{% elif t.key == 'ied' %}fa-star-and-crescent{% else %}fa-book-open{% endif %}"></i>{{ t.label }}<span>{{ t.count }}</span></a>
+        {% endfor %}
+    </nav>
+
+    <form method="get" class="kh-search mb-4">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="search" name="q" value="{{ q }}" placeholder="Cari judul atau penyusun..." aria-label="Cari khutbah">
+        {% if kategori %}<input type="hidden" name="kategori" value="{{ kategori }}">{% endif %}
+    </form>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {% for it in items %}
+        <a href="{% url 'worship:khutbah_detail' it.obj.pk %}" class="x-card kh-card" aria-label="Baca naskah {{ it.obj.judul }}">
+            <div class="kh-inner">
+                <div class="kh-top">
+                    <span class="kh-kicker"><i class="fa-solid {% if it.obj.kategori == 'jumat' %}fa-mosque{% elif it.obj.kategori == 'ied' %}fa-star-and-crescent{% else %}fa-book-open{% endif %}"></i>{{ it.obj.kategori_label }}</span>
+                    <span class="kh-read-hint">Baca <i class="fa-solid fa-arrow-right text-[9px]"></i></span>
+                </div>
+                <h3 class="kh-title">{{ it.obj.judul }}</h3>
+                <div class="kh-meta">
+                    <span class="kh-person"><span class="kh-av">{{ it.obj.penyusun|first|upper }}</span><span>{{ it.obj.penyusun }}</span></span>
+                    <span><i class="fa-regular fa-calendar mr-1"></i>{{ it.obj.tanggal|date:"j M Y" }}</span>
+                    <span><i class="fa-regular fa-clock mr-1"></i>{{ it.menit }} menit baca</span>
+                </div>
+            </div>
+        </a>
+        {% empty %}
+        <div class="kh-empty x-card sm:col-span-2">
+            <p class="text-sm font-bold text-deep">Belum ada naskah yang terbit.</p>
+            <p class="mt-1 text-[11px] text-slate-500">Naskah yang masih disusun ada di halaman Editor.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

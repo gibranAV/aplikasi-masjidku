@@ -1,0 +1,103 @@
+{% extends "public/base.html" %}
+{% block title %}{{ masjid.nama }}{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+    <div class="bg-white rounded-3xl shadow-md border border-emerald-100/60 p-6 md:p-10">
+        <div class="flex items-center gap-4 mb-6">
+            <div class="w-16 h-16 rounded-full bg-gradient-to-br from-champagne-300 to-champagne-500 flex items-center justify-center text-emerald-950 font-extrabold text-xl border-2 border-white shadow-md">
+                {{ masjid.nama|first }}
+            </div>
+            <div>
+                <h1 class="text-2xl font-extrabold text-emerald-950">{{ masjid.nama }}</h1>
+                <p class="text-sm text-slate-600">{{ masjid.kota }}, {{ masjid.provinsi }}</p>
+            </div>
+        </div>
+        {% if masjid.deskripsi %}
+        <p class="text-slate-700 text-sm leading-relaxed mb-6">{{ masjid.deskripsi }}</p>
+        {% endif %}
+        <div class="space-y-2 text-sm">
+            {% if masjid.alamat %}<p class="flex gap-2"><i class="fa-solid fa-map-marker-alt text-emerald-900"></i><span>{{ masjid.alamat }}, {{ masjid.kecamatan }}, {{ masjid.kota }}, {{ masjid.provinsi }}</span></p>{% endif %}
+            {% if masjid.telepon %}<p class="flex gap-2"><i class="fa-solid fa-phone text-emerald-900"></i><span>{{ masjid.telepon }}</span></p>{% endif %}
+            {% if masjid.whatsapp %}<p class="flex gap-2"><i class="fa-solid fa-whatsapp text-emerald-900"></i><span>{{ masjid.whatsapp }}</span></p>{% endif %}
+            {% if masjid.email %}<p class="flex gap-2"><i class="fa-solid fa-envelope text-emerald-900"></i><span>{{ masjid.email }}</span></p>{% endif %}
+        </div>
+        <div class="mt-6 flex flex-wrap gap-2">
+            <a href="{% url 'mosques_public:jadwal' masjid.slug %}" class="inline-flex items-center gap-2 py-2 px-4 rounded-xl bg-emerald-950 text-champagne-300 font-bold text-sm hover:bg-emerald-900"><i class="fa-solid fa-clock"></i> Jadwal Sholat</a>
+            <a href="{% url 'mosques_public:khutbah' masjid.slug %}" class="inline-flex items-center gap-2 py-2 px-4 rounded-xl bg-white text-emerald-900 border border-emerald-200 font-bold text-sm hover:bg-emerald-50"><i class="fa-solid fa-quran"></i> Khutbah</a>
+            <a href="{% url 'mosques_public:kajian' masjid.slug %}" class="inline-flex items-center gap-2 py-2 px-4 rounded-xl bg-white text-emerald-900 border border-emerald-200 font-bold text-sm hover:bg-emerald-50"><i class="fa-solid fa-users"></i> Kajian</a>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-3xl shadow-md border border-emerald-100/60 p-6 md:p-10">
+        <h2 class="text-xl font-extrabold text-emerald-950 mb-4">Layanan Umat</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <a href="{% url 'portal:public_wakaf' masjid.slug %}" class="flex flex-col items-center gap-2 p-4 rounded-xl bg-emerald-50/40 border border-emerald-100 hover:bg-emerald-50 transition text-center">
+                <i class="fa-solid fa-hand-holding-heart text-emerald-900 text-lg"></i>
+                <span class="text-xs font-semibold text-slate-800">Wakaf</span>
+            </a>
+            <a href="{% url 'portal:public_qurban' masjid.slug %}" class="flex flex-col items-center gap-2 p-4 rounded-xl bg-emerald-50/40 border border-emerald-100 hover:bg-emerald-50 transition text-center">
+                <i class="fa-solid fa-drumstick-bite text-emerald-900 text-lg"></i>
+                <span class="text-xs font-semibold text-slate-800">Qurban</span>
+            </a>
+            <a href="{% url 'portal:public_doa' masjid.slug %}" class="flex flex-col items-center gap-2 p-4 rounded-xl bg-emerald-50/40 border border-emerald-100 hover:bg-emerald-50 transition text-center">
+                <i class="fa-solid fa-hands-praying text-emerald-900 text-lg"></i>
+                <span class="text-xs font-semibold text-slate-800">Doa &amp; Dzikir</span>
+            </a>
+            <a href="{% url 'portal:public_kiblat' masjid.slug %}" class="flex flex-col items-center gap-2 p-4 rounded-xl bg-emerald-50/40 border border-emerald-100 hover:bg-emerald-50 transition text-center">
+                <i class="fa-solid fa-kaaba text-emerald-900 text-lg"></i>
+                <span class="text-xs font-semibold text-slate-800">Arah Kiblat</span>
+            </a>
+            <a href="{% url 'portal:public_zakat' masjid.slug %}" class="flex flex-col items-center gap-2 p-4 rounded-xl bg-emerald-50/40 border border-emerald-100 hover:bg-emerald-50 transition text-center">
+                <i class="fa-solid fa-calculator text-emerald-900 text-lg"></i>
+                <span class="text-xs font-semibold text-slate-800">Kalkulator Zakat</span>
+            </a>
+            <a href="{% url 'portal:public_infaq' masjid.slug %}" class="flex flex-col items-center gap-2 p-4 rounded-xl bg-emerald-50/40 border border-emerald-100 hover:bg-emerald-50 transition text-center">
+                <i class="fa-solid fa-qrcode text-emerald-900 text-lg"></i>
+                <span class="text-xs font-semibold text-slate-800">Infaq QRIS</span>
+            </a>
+            <a href="{% url 'portal:public_tasbih' masjid.slug %}" class="flex flex-col items-center gap-2 p-4 rounded-xl bg-emerald-50/40 border border-emerald-100 hover:bg-emerald-50 transition text-center">
+                <i class="fa-solid fa-circle-dot text-emerald-900 text-lg"></i>
+                <span class="text-xs font-semibold text-slate-800">Tasbih Digital</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-3xl shadow-md border border-emerald-100/60 p-6 md:p-10">
+        <h2 class="text-xl font-extrabold text-emerald-950 mb-4">Petugas Ibadah</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {% for p in pengurus %}
+            <div class="bg-emerald-50/40 p-4 rounded-xl border border-emerald-100">
+                <div class="text-xs text-emerald-900 font-bold uppercase tracking-wider">{{ p.peran }}</div>
+                <div class="text-sm font-semibold text-slate-800 mt-1">{{ p.user.nama }}</div>
+            </div>
+            {% empty %}
+            <p class="text-slate-500 text-sm">Data petugas tidak tersedia.</p>
+            {% endfor %}
+        </div>
+        <h2 class="text-xl font-extrabold text-emerald-950 mt-8 mb-4">Pengumuman</h2>
+        <div class="space-y-3">
+            {% for a in pengumuman %}
+            <div class="border-l-4 border-champagne-400 bg-champagne-100/70 p-3 rounded-r-xl">
+                <div class="text-sm font-semibold text-emerald-950">{{ a.judul }}</div>
+                <div class="text-xs text-slate-600">{{ a.isi|truncatewords:40 }}</div>
+            </div>
+            {% empty %}
+            <p class="text-slate-500 text-sm">Belum ada pengumuman publik.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% if galeri %}
+<h2 class="text-2xl font-extrabold text-emerald-950 mb-4 text-center">Galeri Masjid</h2>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    {% for g in galeri %}
+    <div class="bg-white rounded-xl shadow-sm border border-emerald-100/60 overflow-hidden">
+        {% if g.foto %}
+        <img src="{{ g.foto.url }}" alt="{{ g.keterangan }}" class="w-full h-32 object-cover">
+        {% endif %}
+        <p class="text-xs text-slate-500 p-2">{{ g.keterangan }}</p>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

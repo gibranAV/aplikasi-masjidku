@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{% block title %}Masjid ku{% endblock %}</title>
+    <style>html,body{background:#f7f5ef;margin:0}</style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vanilla-calendar-pro@3.4.3/styles/index.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vanilla-calendar-pro@3.4.3/styles/themes/light.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vanilla-calendar-pro@3.4.3/styles/time.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <noscript>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vanilla-calendar-pro@3.4.3/styles/index.css">
+    </noscript>
+    <link rel="icon" href="{% static 'icons/icon-192.png' %}" type="image/png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#042F24">
+</head>
+<body class="bg-ivory text-slate-800 antialiased min-h-screen flex flex-col">
+    {% block public_nav %}
+    <nav class="bg-[#042F24] text-champagne-100 px-4 py-2 flex items-center justify-between gap-2 sticky top-0 z-40 shadow-md">
+        <a href="{% url 'mosques_public:index' %}" class="font-extrabold text-lg text-champagne-300">Masjid ku</a>
+        <div class="flex items-center gap-4 text-xs font-semibold">
+            <a href="{% url 'mosques_public:index' %}" class="hover:text-emerald-300">Semua Masjid</a>
+            <a href="{% url 'accounts:login' %}" class="text-champagne-300 hover:text-white">Masuk</a>
+        </div>
+    </nav>
+    {% endblock %}
+
+    <main class="{% block main_class %}flex-1 w-full max-w-6xl mx-auto px-4 py-6 md:px-8 lg:py-12{% endblock %}">
+        <div id="offline-indicator" class="hidden mb-4 rounded-xl px-4 py-3 text-sm font-semibold bg-amber-50 text-amber-900 border border-amber-200">
+            Anda sedang offline. Data yang ditampilkan mungkin tidak terbaru.
+        </div>
+        {% if messages %}
+            {% for message in messages %}
+            <div class="mb-4 rounded-xl px-4 py-3 text-sm font-semibold {% if message.tags == 'error' %}bg-rose-50 text-rose-900{% else %}bg-emerald-50 text-emerald-900{% endif %}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-emerald-950 text-champagne-200 py-6 text-xs text-center border-t border-emerald-800/50">
+        <span class="block">{{ SITE_NAME }} &mdash; platform masjid</span>
+        <span class="block mt-1">Data &copy; {% now "Y" %}</span>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/vanilla-calendar-pro@3.4.3/index.min.js" defer></script>
+    <script src="/static/js/app.js" defer></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

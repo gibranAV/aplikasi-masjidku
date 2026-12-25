@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mx-auto max-w-lg">
+    <header class="mb-4 flex items-center gap-3">
+        <a href="{% url 'worship:availability_list' %}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+        <div class="min-w-0 flex-1">
+            <h1 class="text-lg font-extrabold text-deep">Lapor Berhalangan</h1>
+            <p class="truncate text-xs font-medium text-slate-500">{{ masjid.nama }}</p>
+        </div>
+    </header>
+
+    <div class="mb-3 rounded-2xl bg-cream-100 p-3.5 text-[11px] font-medium leading-relaxed text-champagne-600">
+        <i class="fa-solid fa-lightbulb mr-1"></i> Laporan ini akan diteruskan ke pengurus ibadah agar jadwal petugas dapat diganti.
+    </div>
+
+    <form method="post" class="space-y-3">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <section class="rounded-[24px] bg-white p-4">
+            <h2 class="mb-3 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-triangle-exclamation text-champagne-500"></i> Detail Berhalangan</h2>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {% include "partials/form_field.html" with field=form.officer label="Petugas" wrapper_class="sm:col-span-2" %}
+                {% include "partials/form_field.html" with field=form.tanggal label="Tanggal" %}
+                {% include "partials/form_field.html" with field=form.waktu label="Waktu Sholat" %}
+                {% include "partials/form_field.html" with field=form.alasan label="Alasan" wrapper_class="sm:col-span-2" %}
+            </div>
+        </section>
+
+        <button type="submit" class="w-full rounded-2xl bg-deep py-3.5 text-sm font-extrabold text-cream-100"><i class="fa-solid fa-paper-plane mr-1.5"></i> Kirim Laporan</button>
+        <a href="{% url 'worship:availability_list' %}" class="block w-full rounded-2xl bg-white py-3.5 text-center text-sm font-extrabold text-deep">Batal</a>
+    </form>
+</div>
+{% endblock %}

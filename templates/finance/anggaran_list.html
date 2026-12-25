@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load rupiah %}
+{% block content %}
+<div class="mx-auto max-w-4xl">
+    <header class="mb-5 flex items-center gap-3">
+        <a href="{% url 'finance:index' %}?tab={{ scope }}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+        <div class="min-w-0 flex-1">
+            <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-champagne-600">Masjid ku &middot; {{ scope_label }}</p>
+            <h1 class="text-2xl font-extrabold tracking-tight text-deep">Anggaran {{ scope_label }}</h1>
+            <p class="truncate text-sm font-medium text-slate-500">{{ bulan|date:"F Y" }} &middot; {{ masjid.nama }}</p>
+        </div>
+        {% if scope_perms.categories_edit %}
+        <a href="{% url urls.anggaran_tambah %}" class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-deep text-cream-100 shadow-sm" aria-label="Tambah anggaran"><i class="fa-solid fa-plus"></i></a>
+        {% endif %}
+    </header>
+
+    <form method="get" class="mb-3 flex gap-2 rounded-[24px] bg-white p-3 shadow-sm">
+        <input type="month" name="bulan" value="{{ bulan|date:'Y-m' }}" class="flex-1 rounded-xl border border-slate-200 bg-sage-50 px-3 py-2.5 text-xs font-semibold text-deep outline-none focus:border-emerald-700 focus:bg-white">
+        <button type="submit" class="shrink-0 rounded-xl bg-deep px-4 py-2.5 text-[11px] font-extrabold text-cream-100"><i class="fa-solid fa-calendar-day mr-1"></i>Tampilkan</button>
+    </form>
+
+    <div class="mb-3 grid grid-cols-2 gap-2">
+        <div class="rounded-2xl bg-sage-100 p-3.5">
+            <span class="block text-[9px] font-extrabold uppercase tracking-wider text-slate-500">Total anggaran</span>
+            <span class="mt-1 block text-base font-extrabold text-deep">{{ total_anggaran|rupiah }}</span>
+        </div>
+        <div class="rounded-2xl bg-cream-100 p-3.5">
+            <span class="block text-[9px] font-extrabold uppercase tracking-wider text-champagne-600">Realisasi</span>
+            <span class="mt-1 block text-base font-extrabold text-deep">{{ total_realisasi|rupiah }}</span>
+        </div>
+    </div>
+
+    <section class="rounded-[24px] bg-white p-4 shadow-sm md:p-5">
+        <h2 class="mb-3 text-sm font-extrabold text-deep">Daftar Anggaran</h2>
+        <div class="space-y-2">
+            {% for r in rows %}
+            <div class="rounded-2xl bg-sage-50 p-3.5">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="truncate text-xs font-extrabold text-deep">{{ r.obj.kategori.nama }}</p>
+                        <p class="mt-0.5 text-[10px] font-extrabold uppercase tracking-wide text-champagne-600">{{ r.obj.get_jenis_display }}</p>
+                    </div>
+                    {% if scope_perms.categories_edit %}
+                    <a href="{% url urls.anggaran_edit r.obj.pk %}" class="shrink-0 rounded-full bg-white px-2.5 py-1 text-[9px] font-extrabold uppercase text-deep">Ubah</a>
+                    {% endif %}
+                </div>
+                <div class="mt-2 flex items-baseline justify-between gap-2 text-[10px] font-semibold text-slate-500">
+                    <span>{{ r.realisasi|rupiah }} / {{ r.obj.nominal|rupiah }}</span>
+                    <span class="font-extrabold {% if r.obj.jenis == 'keluar' and r.persen >= 100 %}text-rose-600{% elif r.obj.jenis == 'masuk' %}text-emerald-700{% else %}text-deep{% endif %}">{{ r.persen }}%{% if r.obj.jenis == 'keluar' and r.persen >= 100 %} &middot; melebihi{% endif %}</span>
+                </div>
+                <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-white">
+                    <div class="h-full rounded-full {% if r.obj.jenis == 'keluar' and r.persen >= 100 %}bg-rose-400{% elif r.obj.jenis == 'keluar' and r.persen >= 80 %}bg-champagne-400{% elif r.obj.jenis == 'masuk' %}bg-emerald-600{% else %}bg-deep{% endif %}" style="width: {{ r.bar }}%;"></div>
+                </div>
+                {% if r.obj.catatan %}<p class="mt-1.5 text-[10px] font-medium text-slate-500">{{ r.obj.catatan }}</p>{% endif %}
+            </div>
+            {% empty %}
+            <p class="rounded-2xl bg-sage-50 p-5 text-center text-xs font-medium text-slate-500">Belum ada anggaran untuk bulan ini.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

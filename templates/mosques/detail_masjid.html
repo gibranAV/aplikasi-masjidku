@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-6 lg:px-8 lg:py-12">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div>
+            <h1 class="font-extrabold text-emerald-950 text-lg lg:text-xl">{{ masjid.nama }}</h1>
+            <p class="text-slate-600 text-sm">{{ masjid.kota }}, {{ masjid.provinsi }}</p>
+        </div>
+        {% if can_edit_masjid %}
+        <a href="{% url 'mosques:edit' masjid.slug %}" class="inline-flex items-center gap-2 py-2 px-4 rounded-xl bg-emerald-950 text-champagne-300 font-bold text-sm hover:bg-emerald-900">Edit Profil</a>
+        {% endif %}
+    </div>
+    <div class="bg-white rounded-3xl shadow-md border border-emerald-100/60 p-6 md:p-10 space-y-4">
+        {% if masjid.logo %}<img src="{{ masjid.logo.url }}" alt="Logo {{ masjid.nama }}" class="w-24 h-24 rounded-2xl object-cover border border-emerald-100">{% endif %}
+        <p class="text-slate-700">{{ masjid.deskripsi|default:"Belum ada deskripsi." }}</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+            <div><span class="text-slate-500">Alamat:</span> {{ masjid.alamat|default:"-" }}</div>
+            <div><span class="text-slate-500">Kecamatan:</span> {{ masjid.kecamatan|default:"-" }}</div>
+            <div><span class="text-slate-500">Kota:</span> {{ masjid.kota|default:"-" }}</div>
+            <div><span class="text-slate-500">Provinsi:</span> {{ masjid.provinsi|default:"-" }}</div>
+            <div><span class="text-slate-500">Koordinat:</span> {{ masjid.lat|default:"-" }}, {{ masjid.lng|default:"-" }}</div>
+            <div><span class="text-slate-500">Zona Waktu:</span> {{ masjid.zona_waktu }}</div>
+            <div><span class="text-slate-500">Kapasitas:</span> {{ masjid.kapasitas }}</div>
+            <div><span class="text-slate-500">Telepon:</span> {{ masjid.telepon|default:"-" }}</div>
+            <div><span class="text-slate-500">WhatsApp:</span> {{ masjid.whatsapp|default:"-" }}</div>
+            <div><span class="text-slate-500">Email:</span> {{ masjid.email|default:"-" }}</div>
+        </div>
+        <div class="pt-4 border-t border-slate-100">
+            <div class="text-xs font-bold uppercase text-emerald-800 mb-2">Fasilitas</div>
+            <div class="flex flex-wrap gap-2">
+                {% for f in masjid.fasilitas %}<span class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-semibold">{{ f }}</span>{% empty %}<span class="text-sm text-slate-500">Belum ada fasilitas.</span>{% endfor %}
+            </div>
+        </div>
+        {% if is_member %}
+        <div class="flex flex-wrap gap-2 pt-4 border-t border-slate-100">
+            {% if can_edit_masjid %}<a href="{% url 'mosques:gallery' masjid.slug %}" class="py-2 px-4 rounded-xl bg-white border border-emerald-200 text-emerald-900 font-bold text-sm">Galeri</a>{% endif %}
+            <a href="{% url 'mosques:members' masjid.slug %}" class="py-2 px-4 rounded-xl bg-white border border-emerald-200 text-emerald-900 font-bold text-sm">Pengurus</a>
+            <a href="{% url 'mosques:units' masjid.slug %}" class="py-2 px-4 rounded-xl bg-white border border-emerald-200 text-emerald-900 font-bold text-sm">Unit</a>
+            <a href="{% url 'mosques:announcements' masjid.slug %}" class="py-2 px-4 rounded-xl bg-white border border-emerald-200 text-emerald-900 font-bold text-sm">Pengumuman</a>
+            <a href="{% url 'mosques:archive' masjid.slug %}" class="py-2 px-4 rounded-xl bg-white border border-emerald-200 text-emerald-900 font-bold text-sm">Arsip Dokumen</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

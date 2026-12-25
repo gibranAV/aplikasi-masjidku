@@ -1,0 +1,45 @@
+from django.urls import path
+
+from . import views
+
+app_name = "worship"
+
+urlpatterns = [
+    path("", views.dashboard, name="dashboard"),
+    path("pengaturan/", views.pengaturan, name="pengaturan"),
+    path("kiblat/", views.kiblat, name="kiblat"),
+    path("kalkulator/", views.kalkulator, name="kalkulator"),
+    path("jadwal/", views.jadwal_list, name="jadwal_list"),
+    path("jadwal/refresh/", views.jadwal_refresh, name="jadwal_refresh"),
+    path("jadwal/<int:pk>/edit/", views.jadwal_edit, name="jadwal_edit"),
+    path("petugas/", views.officers_list, name="officers"),
+    path("petugas/tambah/", views.officer_add, name="officer_add"),
+    path("petugas/<int:pk>/edit/", views.officer_edit, name="officer_edit"),
+    path("petugas/<int:pk>/toggle/", views.officer_toggle, name="officer_toggle"),
+    path("petugas/<int:pk>/hapus/", views.officer_delete, name="officer_delete"),
+    path("rawatib/", views.rawatib_list, name="rawatib_list"),
+    path("rawatib/tambah/", views.rawatib_add, name="rawatib_add"),
+    path("rawatib/<int:pk>/edit/", views.rawatib_edit, name="rawatib_edit"),
+    path("imam/", views.imam_dashboard, name="imam"),
+    path("imam/harian/", views.imam_harian_edit, name="imam_harian_edit"),
+    path("imam/pengaturan/", views.imam_pengaturan_simpan, name="imam_pengaturan_simpan"),
+    path("imam/jumat/tambah/", views.imam_jumat_add, name="imam_jumat_add"),
+    path("imam/jumat/<int:pk>/edit/", views.imam_jumat_edit, name="imam_jumat_edit"),
+    path("imam/jumat/<int:pk>/hapus/", views.imam_jumat_delete, name="imam_jumat_delete"),
+    path("imam/<str:tanggal>/<str:waktu>/aksi/<str:aksi>/", views.imam_aksi, name="imam_aksi"),
+    path("imam/<str:tanggal>/<str:waktu>/hadir/", views.imam_hadir, name="imam_hadir"),
+    path("imam/<str:tanggal>/<str:waktu>/badal/", views.imam_badal, name="imam_badal"),
+    path("berhalangan/", views.availability_list, name="availability_list"),
+    path("berhalangan/tambah/", views.availability_create, name="availability_create"),
+    path("berhalangan/<int:pk>/", views.availability_manage, name="availability_manage"),
+    path("khutbah/", views.khutbah_list, name="khutbah_list"),
+    path("khutbah/editor/", views.khutbah_editor_list, name="khutbah_editor_list"),
+    path("khutbah/tambah/", views.khutbah_add, name="khutbah_add"),
+    path("khutbah/<int:pk>/", views.khutbah_detail, name="khutbah_detail"),
+    path("khutbah/<int:pk>/edit/", views.khutbah_edit, name="khutbah_edit"),
+    path("kajian/", views.kajian_list, name="kajian_list"),
+    path("kajian/editor/", views.kajian_editor_list, name="kajian_editor_list"),
+    path("kajian/tambah/", views.kajian_add, name="kajian_add"),
+    path("kajian/<int:pk>/", views.kajian_detail, name="kajian_detail"),
+    path("kajian/<int:pk>/edit/", views.kajian_edit, name="kajian_edit"),
+]

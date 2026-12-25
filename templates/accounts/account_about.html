@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mx-auto max-w-lg">
+    <header class="mb-4 flex items-center gap-3">
+        <a href="{% url 'accounts:account' %}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+        <div class="min-w-0 flex-1">
+            <h1 class="text-lg font-extrabold text-deep">Tentang Aplikasi</h1>
+            <p class="truncate text-xs font-medium text-slate-500">{{ SITE_NAME }}</p>
+        </div>
+    </header>
+
+    <section class="rounded-[28px] bg-sage-100 p-5 text-center">
+        <span class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-deep text-xl text-champagne-300"><i class="fa-solid fa-mosque"></i></span>
+        <h2 class="mt-3 text-lg font-extrabold text-deep">Masjid ku</h2>
+        <p class="text-[10px] font-extrabold uppercase tracking-wider text-champagne-600">Versi 1.1 &middot; PWA</p>
+        <p class="mt-2 text-xs leading-relaxed text-slate-500">Aplikasi manajemen masjid untuk seluruh pengurus: profil masjid, keuangan, jadwal ibadah, petugas, dan laporan.</p>
+    </section>
+
+    <section class="mt-3 rounded-[24px] bg-white p-4">
+        <h2 class="mb-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Spesifikasi</h2>
+        <dl class="divide-y divide-slate-100 text-xs">
+            <div class="flex items-center justify-between gap-3 py-2"><dt class="text-slate-500">Platform</dt><dd class="font-bold text-deep">Web + PWA</dd></div>
+            <div class="flex items-center justify-between gap-3 py-2"><dt class="text-slate-500">Backend</dt><dd class="font-bold text-deep">Django 5.2</dd></div>
+            <div class="flex items-center justify-between gap-3 py-2"><dt class="text-slate-500">Database produksi</dt><dd class="font-bold text-deep">PostgreSQL</dd></div>
+            <div class="flex items-center justify-between gap-3 py-2"><dt class="text-slate-500">Bahasa</dt><dd class="font-bold text-deep">Indonesia</dd></div>
+            <div class="flex items-center justify-between gap-3 py-2"><dt class="text-slate-500">Zona waktu</dt><dd class="font-bold text-deep">WIB / WITA / WIT</dd></div>
+        </dl>
+    </section>
+
+    <section class="mt-3 rounded-[24px] bg-white p-4">
+        <h2 class="mb-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Pintasan</h2>
+        <div class="grid grid-cols-2 gap-2">
+            <a href="{% url 'mosques_public:index' %}" class="flex items-center justify-center gap-2 rounded-xl bg-sage-50 px-3 py-3 text-xs font-bold text-deep"><i class="fa-solid fa-globe"></i> Portal Jamaah</a>
+            <a href="{% url 'notifications:center' %}" class="flex items-center justify-center gap-2 rounded-xl bg-sage-50 px-3 py-3 text-xs font-bold text-deep"><i class="fa-regular fa-bell"></i> Notifikasi</a>
+        </div>
+    </section>
+
+    <p class="mt-4 text-center text-[10px] font-medium text-slate-400">Dibuat untuk pengurus masjid &middot; PRD tersedia di berkas PRD.md</p>
+</div>
+{% endblock %}

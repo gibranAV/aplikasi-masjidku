@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Pengaturan Notifikasi &middot; {{ masjid.nama|default:"Masjid ku" }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-2xl">
+    <header class="mb-5 flex items-center gap-3">
+        <a href="{% url 'notifications:center' %}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+        <div class="min-w-0 flex-1">
+            <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-champagne-600">Masjid ku &middot; Notifikasi</p>
+            <h1 class="text-2xl font-extrabold tracking-tight text-deep">Pengaturan Notifikasi</h1>
+            <p class="truncate text-sm font-medium text-slate-500">Notif waktu sholat &amp; pengingat tugas imam</p>
+        </div>
+    </header>
+
+    {% if messages %}
+    <div class="mb-4 space-y-1.5">
+        {% for m in messages %}<div class="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800"><i class="fa-solid fa-circle-check mr-1"></i>{{ m }}</div>{% endfor %}
+    </div>
+    {% endif %}
+
+    <div id="pushBox" class="mb-4 rounded-2xl bg-sage-100 p-4">
+        <div class="flex items-start gap-3">
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-champagne-600"><i class="fa-solid fa-bell"></i></span>
+            <div class="min-w-0 flex-1">
+                <p class="text-xs font-extrabold text-deep">Izinkan notifikasi di perangkat ini</p>
+                <p id="pushStatus" class="mt-0.5 text-[11px] font-medium text-slate-500">Aktifkan agar notifikasi muncul di HP walau aplikasi tertutup.</p>
+            </div>
+            <button id="pushBtn" type="button" class="shrink-0 rounded-xl bg-deep px-3 py-2 text-[11px] font-extrabold text-cream-100">Aktifkan</button>
+        </div>
+    </div>
+
+    <form method="post" class="space-y-3" id="prefForm">
+        {% csrf_token %}
+
+        <section class="rounded-[24px] bg-white p-4 shadow-sm">
+            <h2 class="mb-2 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-clock text-champagne-500"></i>Notifikasi Waktu Sholat</h2>
+            <label class="flex items-center justify-between gap-3 py-2.5 border-b border-sage-50">
+                <span class="min-w-0"><span class="block text-xs font-extrabold text-deep">Aktifkan notif waktu sholat</span><span class="block text-[10.5px] text-slate-500">Muncul setiap masuk waktu adzan</span></span>
+                <input type="checkbox" name="notif_sholat" class="peer sr-only" {% if pref.notif_sholat %}checked{% endif %}>
+                <span class="relative h-6 w-11 shrink-0 rounded-full bg-slate-300 transition peer-checked:bg-deep after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition peer-checked:after:translate-x-5"></span>
+            </label>
+            <label class="flex items-center justify-between gap-3 py-2.5">
+                <span class="min-w-0"><span class="block text-xs font-extrabold text-deep">Aktifkan suara</span><span class="block text-[10.5px] text-slate-500">Bunyi saat notifikasi muncul</span></span>
+                <input type="checkbox" name="suara_sholat" class="peer sr-only" {% if pref.suara_sholat %}checked{% endif %}>
+                <span class="relative h-6 w-11 shrink-0 rounded-full bg-slate-300 transition peer-checked:bg-deep after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition peer-checked:after:translate-x-5"></span>
+            </label>
+        </section>
+
+        <section class="rounded-[24px] bg-white p-4 shadow-sm border-2 border-champagne-400/30">
+            <h2 class="mb-2 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-champagne-600"><i class="fa-solid fa-user-gear"></i>Khusus Petugas Imam</h2>
+            <label class="flex items-center justify-between gap-3 py-2.5 border-b border-sage-50">
+                <span class="min-w-0"><span class="block text-xs font-extrabold text-deep">Pengingat tugas imam</span><span class="block text-[10.5px] text-slate-500">Notif sebelum adzan untuk imam yang bertugas</span></span>
+                <input type="checkbox" name="notif_petugas" class="peer sr-only" {% if pref.notif_petugas %}checked{% endif %}>
+                <span class="relative h-6 w-11 shrink-0 rounded-full bg-slate-300 transition peer-checked:bg-deep after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition peer-checked:after:translate-x-5"></span>
+            </label>
+            <label class="flex items-center justify-between gap-3 py-2.5 border-b border-sage-50">
+                <span class="min-w-0"><span class="block text-xs font-extrabold text-deep">Aktifkan suara pengingat</span><span class="block text-[10.5px] text-slate-500">Bunyi pengingat meski layar terkunci</span></span>
+                <input type="checkbox" name="suara_petugas" class="peer sr-only" {% if pref.suara_petugas %}checked{% endif %}>
+                <span class="relative h-6 w-11 shrink-0 rounded-full bg-slate-300 transition peer-checked:bg-deep after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition peer-checked:after:translate-x-5"></span>
+            </label>
+            <label class="flex items-center justify-between gap-3 py-2.5 border-b border-sage-50">
+                <span class="min-w-0"><span class="block text-xs font-extrabold text-deep">Pengingat tandai hadir</span><span class="block text-[10.5px] text-slate-500">Ingatkan imam menandai kehadiran</span></span>
+                <input type="checkbox" name="notif_hadir" class="peer sr-only" {% if pref.notif_hadir %}checked{% endif %}>
+                <span class="relative h-6 w-11 shrink-0 rounded-full bg-slate-300 transition peer-checked:bg-deep after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition peer-checked:after:translate-x-5"></span>
+            </label>
+            <label class="block pt-2.5">
+                <span class="mb-1 block text-[10px] font-extrabold uppercase text-slate-500">Waktu pengingat (menit sebelum adzan)</span>
+                <select name="menit_pengingat" class="w-full rounded-xl border border-slate-200 bg-sage-50 px-3 py-2.5 text-sm font-bold text-deep outline-none focus:border-emerald-400 focus:bg-white">
+                    <option value="30" {% if pref.menit_pengingat == 30 %}selected{% endif %}>30 menit</option>
+                    <option value="45" {% if pref.menit_pengingat == 45 %}selected{% endif %}>45 menit</option>
+                    <option value="60" {% if pref.menit_pengingat == 60 %}selected{% endif %}>60 menit</option>
+                    <option value="90" {% if pref.menit_pengingat == 90 %}selected{% endif %}>90 menit</option>
+                </select>
+            </label>
+        </section>
+
+        <section class="rounded-[24px] bg-white p-4 shadow-sm">
+            <h2 class="mb-2 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-volume-high text-champagne-500"></i>Jenis Suara</h2>
+            <select name="jenis_suara" class="w-full rounded-xl border border-slate-200 bg-sage-50 px-3 py-2.5 text-sm font-bold text-deep outline-none focus:border-emerald-400 focus:bg-white">
+                <option value="beep" {% if pref.jenis_suara == 'beep' %}selected{% endif %}>Beep lembut</option>
+                <option value="bell" {% if pref.jenis_suara == 'bell' %}selected{% endif %}>Nada lonceng</option>
+                <option value="adzan" {% if pref.jenis_suara == 'adzan' %}selected{% endif %}>Nada adzan</option>
+            </select>
+            <button type="button" id="testBtn" class="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-sage-50 px-3 py-2 text-[11px] font-extrabold text-deep"><i class="fa-solid fa-play"></i> Uji suara</button>
+        </section>
+
+        <button type="submit" class="w-full rounded-2xl bg-deep py-3.5 text-sm font-extrabold text-cream-100 shadow-sm"><i class="fa-solid fa-floppy-disk mr-1.5"></i>Simpan Pengaturan</button>
+    </form>
+
+    <p class="mt-4 rounded-2xl bg-amber-50 border border-amber-200 p-3 text-[10.5px] font-medium leading-relaxed text-amber-900">
+        <i class="fa-solid fa-circle-info mr-1"></i>Notifikasi teks di HP saat aplikasi tertutup memerlukan izin notifikasi + koneksi HTTPS (atau localhost). Di iPhone, tambahkan aplikasi ke Home Screen agar notifikasi &amp; suara berfungsi.
+    </p>
+</div>
+
+<script>
+(function () {
+  const VAPID = "{{ vapid_public_key|escapejs }}";
+  const statusEl = document.getElementById('pushStatus');
+  const btn = document.getElementById('pushBtn');
+  const testBtn = document.getElementById('testBtn');
+
+  function urlBase64ToUint8Array(base64String) {
+    const padding = '='.repeat((4 - base64String.length % 4) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const raw = atob(base64);
+    const out = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; ++i) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  function csrf() {
+    const m = document.querySelector('input[name=csrfmiddlewaretoken]');
+    return m ? m.value : '';
+  }
+
+  async function registerPush() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      statusEl.textContent = 'Browser ini tidak mendukung Web Push.';
+      return;
+    }
+    if (!VAPID) { statusEl.textContent = 'Server belum dikonfigurasi VAPID (hubungi admin).'; return; }
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { statusEl.textContent = 'Izin notifikasi ditolak. Aktifkan di pengaturan browser.'; return; }
+    const reg = await navigator.serviceWorker.register('/sw.js');
+    const sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(VAPID),
+    });
+    const res = await fetch('/notifikasi/push/daftar/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf() },
+      body: JSON.stringify(sub.toJSON()),
+    });
+    if (res.ok) { statusEl.textContent = 'Notifikasi aktif di perangkat ini ✓'; btn.textContent = 'Aktif'; btn.disabled = true; }
+    else { statusEl.textContent = 'Gagal mendaftarkan push. Coba lagi.'; }
+  }
+
+  if (btn) btn.addEventListener('click', () => { registerPush().catch(e => { statusEl.textContent = 'Gagal: ' + e.message; }); });
+
+  // Tampilkan status bila sudah subscribe
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistration().then(async (reg) => {
+      if (!reg) return;
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) { statusEl.textContent = 'Notifikasi aktif di perangkat ini ✓'; btn.textContent = 'Aktif'; btn.disabled = true; }
+    }).catch(() => {});
+  }
+
+  // Uji suara sederhana (WebAudio beep) sesuai jenis
+  function beep(type) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const freq = type === 'bell' ? 880 : type === 'adzan' ? 440 : 660;
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = freq; o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.001, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.3, ctx.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
+      o.start(); o.stop(ctx.currentTime + 1.3);
+    } catch (e) {}
+  }
+  if (testBtn) testBtn.addEventListener('click', () => {
+    const sel = document.querySelector('select[name=jenis_suara]');
+    beep(sel ? sel.value : 'beep');
+  });
+})();
+</script>
+{% endblock %}

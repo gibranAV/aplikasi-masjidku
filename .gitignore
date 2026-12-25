@@ -1,0 +1,54 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+ENV/
+*.egg-info/
+.eggs/
+
+# ===== Django =====
+*.db
+*.sqlite3
+*.log
+/media/
+/staticfiles/
+local_settings.py
+
+# ===== Environment & secrets (JANGAN commit) =====
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ===== Data/ephemeris besar & sensitif =====
+astronomy/data/*.bsp
+*.bsp
+*.json.bak
+*.csv
+*.sql
+
+# ===== Kilo / agent state (lokal) =====
+.kilo/
+
+# ===== Node =====
+node_modules/
+package-lock.json
+
+# ===== IDE / OS =====
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ===== Testing / cache =====
+.pytest_cache/
+.coverage
+htmlcov/
