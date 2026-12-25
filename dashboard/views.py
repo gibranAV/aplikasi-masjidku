@@ -40,6 +40,7 @@ def _widget_catalog(masjid):
         "berhalangan": _w("fa-solid fa-triangle-exclamation", "Lapor Berhalangan", "worship:availability_list", perm="worship.report_unavailable"),
         "khutbah": _w("fa-solid fa-book-open-reader", "Naskah Khutbah", "worship:khutbah_list", perm="worship.khutbah"),
         "kajian": _w("fa-solid fa-graduation-cap", "Agenda Kajian", "worship:kajian_list", perm="worship.kajian"),
+        "kalkulator": _w("fa-solid fa-calculator", "Kalkulator", "worship:kalkulator", umum=True),
         "astronomi": _w("fa-solid fa-star-and-crescent", "Astronomi", "astronomy:dashboard", umum=True),
         # --- Keuangan ---
         "keuangan_masjid": _w("fa-solid fa-wallet", "Keuangan Masjid", "finance:index", perm="finance.transactions"),
@@ -86,7 +87,7 @@ def _available_widgets(user, masjid):
 def _default_widgets(available_ids):
     """Widget default: utamakan yang umum + beberapa inti."""
     pref_order = ["kalender", "kiblat", "jadwal_sholat", "jadwal_imam", "keuangan_masjid",
-                  "khutbah", "kajian", "astronomi", "petugas", "berhalangan",
+                  "khutbah", "kajian", "kalkulator", "astronomi", "petugas", "berhalangan",
                   "keuangan_wakaf", "kelola_pengurus"]
     return [w for w in pref_order if w in available_ids]
 

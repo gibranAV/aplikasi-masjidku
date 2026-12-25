@@ -101,71 +101,105 @@
 {% if qiblat.derajat != None %}
 <script>
 (function () {
-    const QIBLA = {{ qiblat.derajat|unlocalize }};   // arah kiblat dari Utara sejati (derajat)
-    const needle = document.getElementById('kbNeedle');
+    const QIBLA = {{ qiblat.derajat|unlocalize }};
     const ring = document.getElementById('kbRing');
     const btn = document.getElementById('kbEnable');
     const hint = document.getElementById('kbHint');
     const live = document.getElementById('kbLiveAngle');
-    if (!needle || !ring) return 0;
+    if (!ring) return;
 
-    let heading = null;        // arah hadap HP (kompas) terhadap Utara
-    let listening = false;
+    let heading = null, listening = false, gotEvent = false;
+
+    function setHint(t){ if (hint) hint.textContent = t; }
 
     function apply() {
         if (heading === null) return;
-        // Ring diputar berlawanan arah hadap HP agar "Utara" selalu menunjuk Utara sejati.
         ring.style.transform = 'rotate(' + (-heading) + 'deg)';
         ring.style.transition = 'transform .15s linear';
-        const delta = (QIBLA - heading + 540) % 360 - 180; // selisih ke kiblat (-180..180)
+        const delta = (QIBLA - heading + 540) % 360 - 180;
         const absd = Math.abs(delta);
-        let txt = absd < 5 ? 'Tepat menghadap kiblat ✓' :
-                  (delta > 0 ? 'Putar ke kanan ' + Math.round(absd) + '°' : 'Putar ke kiri ' + Math.round(absd) + '°');
-        if (live) live.textContent = txt;
-        if (live) live.style.color = absd < 5 ? '#166534' : '';
+        let txt = absd < 5 ? 'Tepat menghadap kiblat ✓'
+                : (delta > 0 ? 'Putar ke kanan ' + Math.round(absd) + '°'
+                             : 'Putar ke kiri ' + Math.round(absd) + '°');
+        if (live) { live.textContent = txt; live.style.color = absd < 5 ? '#166534' : ''; }
     }
 
     function onOrient(e) {
         let h = null;
         if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) {
-            h = e.webkitCompassHeading; // iOS: heading kompas sejati
-        } else if (e.alpha !== null && e.alpha !== undefined) {
-            // Android: alpha = rotasi terhadap Utara (perkiraan)
+            h = e.webkitCompassHeading;              // iOS (kompas sejati)
+        } else if (e.webkitCompassAccuracy != null && e.webkitCompassAccuracy < 0) {
+            // iOS akurasi negatif = tidak valid, tunggu event berikutnya
+        } else if (e.alpha != null && !isNaN(e.alpha)) {
+            h = 360 - e.alpha;                       // Android (perkiraan)
+        } else if (e.absolute === false && e.alpha != null) {
             h = 360 - e.alpha;
         }
-        if (h === null) return;
+        if (h == null) return;
+        gotEvent = true;
         heading = (h + 360) % 360;
         apply();
     }
 
-    function start() {
-        if (listening) return;
-        const handler = window.DeviceOrientationEvent;
-        if (!handler) { hint.textContent = 'Perangkat ini tidak mendukung sensor kompas.'; return; }
+    function attach() {
+        // Daftarkan semua varian; biarkan browser memilih yang didukung.
         window.addEventListener('deviceorientationabsolute', onOrient, true);
         window.addEventListener('deviceorientation', onOrient, true);
         listening = true;
-        hint.textContent = 'Kompas aktif — putar HP hingga tulisan "Tepat menghadap kiblat".';
-        btn.innerHTML = '<i class="fa-solid fa-check"></i> Kompas Aktif';
-        btn.classList.remove('bg-emerald-950');
-        btn.classList.add('bg-emerald-700');
+
+        // Deteksi apakah event benar-benar datang dalam 2,5 detik.
+        setTimeout(function () {
+            if (gotEvent) { setHint('Kompas aktif — putar HP hingga "Tepat menghadap kiblat".'); }
+            else {
+                setHint('Sensor tidak mengirim data. Pastikan: (1) dibuka via HTTPS, '
+                      + '(2) izin sensor/motion aktif di browser, (3) perangkat punya kompas.');
+            }
+        }, 2500);
     }
 
-    btn.addEventListener('click', async function () {
-        // iOS 13+ butuh izin eksplisit
+    function start() {
+        if (listening) return;
+        if (typeof DeviceOrientationEvent === 'undefined' && typeof window.ondeviceorientation === 'undefined') {
+            if (!window.isSecureContext) {
+                setHint('Sensor kompas memerlukan HTTPS (atau localhost). Akses lewat http://IP tidak mengizinkan sensor.');
+            } else {
+                setHint('Browser ini tidak menyediakan DeviceOrientation. Coba Chrome/Safari terbaru.');
+            }
+            return;
+        }
+        if (!window.isSecureContext) {
+            setHint('Sensor kompas memerlukan HTTPS (atau localhost). Akses via http://IP-LAN diblokir browser.');
+            return;
+        }
+        if (btn) { btn.innerHTML = '<i class="fa-solid fa-check"></i> Kompas Aktif'; btn.classList.add('bg-emerald-700'); btn.classList.remove('bg-emerald-950'); }
+        setHint('Mengaktifkan sensor…');
+        attach();
+    }
+
+    if (btn) btn.addEventListener('click', async function () {
+        // iOS 13+ wajib izin eksplisit
         if (typeof DeviceOrientationEvent !== 'undefined' &&
             typeof DeviceOrientationEvent.requestPermission === 'function') {
             try {
                 const perm = await DeviceOrientationEvent.requestPermission();
-                if (perm === 'granted') { start(); }
-                else { hint.textContent = 'Izin sensor ditolak. Aktifkan di pengaturan browser.'; }
+                if (perm === 'granted') start();
+                else setHint('Izin sensor ditolak. Buka pengaturan situs → izinkan Motion & Orientation.');
             } catch (err) {
-                hint.textContent = 'Tidak dapat meminta izin sensor: ' + err.message;
+                // Safari butuh gesture & HTTPS; jika error di non-secure context
+                if (!window.isSecureContext) setHint('Sensor kompas memerlukan HTTPS. Akses via http://IP-LAN diblokir.');
+                else setHint('Gagal meminta izin sensor: ' + (err && err.message ? err.message : err));
             }
         } else {
             start();
         }
     });
+
+    // Info awal bila konteks tidak aman (sebelum tombol ditekan)
+    if (!window.isSecureContext) {
+        setHint('⚠ Akses lewat HTTP/IP-LAN: sensor kompas diblokir browser. Gunakan HTTPS untuk kompas live.');
+    } else if (typeof DeviceOrientationEvent === 'undefined') {
+        setHint('Perangkat/browser ini tampaknya tanpa sensor kompas. Gunakan sudut di atas dengan kompas manual.');
+    }
 })();
 </script>
 {% endif %}
