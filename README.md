@@ -188,6 +188,46 @@ ngrok http 8000
 - Internet HP dan laptop harus aktif; laptop jadi "server".
 - Untuk 24/7 sungguhan → deploy ke VPS/hosting (lihat bagian Deployment).
 
+### Menjalankan manual via terminal VS Code (3 terminal)
+
+Buka panel terminal VS Code, klik ikon **+** (atau `Ctrl+Shift+`` `) untuk membuat terminal baru — **satu layanan per terminal** agar log-nya terpisah dan tiap layanan bisa dihentikan sendiri-sendiri dengan `Ctrl+C`.
+
+**Terminal 1 — Django (aplikasi utama, port 8000):**
+```powershell
+cd "F:\DKM MASJID ATTAUBAH\project-app\project-1"
+.venv\Scripts\python.exe manage.py runserver 0.0.0.0:8000
+```
+
+**Terminal 2 — Falak (hisab astronomi, port 5000):**
+```powershell
+cd "C:\Users\lenov\AppData\Local\Temp\kilo\falak-proto\skyfield-falak-api"
+.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 5000
+```
+Tunggu sampai muncul `Application startup complete`. Uji: buka `http://127.0.0.1:5000/health` → harus `"ephemeris_loaded": true`.
+> Sesuaikan path bila skyfield-falak-api Anda berada di lokasi lain.
+
+**Terminal 3 — Ngrok (HTTPS untuk uji HP, opsional):**
+```powershell
+ngrok http 8000
+```
+Salin URL `https://xxxx.ngrok-free.dev` dari output → buka di browser HP → klik **"Visit Site"** jika muncul halaman peringatan ngrok.
+
+**Akses:**
+| Tujuan | Alamat |
+|---|---|
+| Laptop sendiri | `http://127.0.0.1:8000` |
+| HP satu Wi‑Fi (fitur dasar) | `http://<IP-laptop>:8000` (cek `ipconfig`) |
+| HP semua fitur (kompas/push/PWA) | URL ngrok `https://…` |
+
+**Menghentikan:** fokuskan ke terminal layanan → `Ctrl+C`. Untuk menghentikan semua sekaligus, ulangi `Ctrl+C` di tiap terminal.
+
+**Verifikasi setelah start (optional):**
+```powershell
+Invoke-WebRequest http://127.0.0.1:8000/ -UseBasicParsing | Select-Object StatusCode
+Invoke-RestMethod http://127.0.0.1:5000/health | Select-Object ephemeris_loaded
+Invoke-RestMethod http://127.0.0.1:4040/api/tunnels | Select-Object -Expand tunnels | Select-Object public_url
+```
+
 ### Menyalakan cepat dengan satu klik (opsional)
 
 Proyek ini menyertakan `start-all.ps1` yang menjalankan Django + Falak + Ngrok sekaligus di terminal terpisah:
