@@ -103,43 +103,155 @@ npm run build:css
 
 ## Menjalankan Aplikasi
 
+Aplikasi terdiri dari **3 layanan** yang harus hidup agar SEMUA fitur berjalan:
+
+| # | Layanan | Port | Fungsi | Mati akibat |
+|---|---------|------|--------|------------|
+| 1 | **Django** (aplikasi utama) | 8000 | Semua halaman & data | Terminal ditutup, laptop restart/tidur |
+| 2 | **Falak (skyfield-falak-api)** | 5000 | Jadwal sholat, kalender Hijriah, hisab hilal, gerhana, diagram | Sama seperti di atas |
+| 3 | **Tunnel HTTPS** (ngrok/cloudflare) | – | Mengubah aplikasi jadi `https://` agar Kompas sensor, Notifikasi Push, dan Install PWA aktif di HP | Terminal ditutup, koneksi internet putus, laptop restart |
+
+> Django dan Falak saling terhubung otomatis lewat `FALAK_API_BASE` di `.env`.
+> Jika Falak mati, aplikasi tetap jalan dengan **fallback** (hitungan lokal/tabular), namun kalender & hisab presisi tidak tersedia.
+
+### Mode A — Akses LAN saja (`0.0.0.0:8000`, HTTP)
+
+Cocok untuk uji cepat di rumah satu Wi‑Fi. **Tanpa install apa pun tambahan.**
+
 ```bash
-# Server Django (pengembangan)
-python manage.py runserver 0.0.0.0:8000
+# Terminal 1 — Django
+.venv\Scripts\python.exe manage.py runserver 0.0.0.0:8000
+
+# Terminal 2 — Falak
+cd ..\skyfield-falak-api
+.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 5000
 ```
 
-Akses: http://127.0.0.1:8000/
+1. Cari IP laptop: `ipconfig` → IPv4 (mis. `192.168.250.13`).
+2. Di HP (satu Wi‑Fi): buka `http://192.168.250.13:8000`.
 
-### Service falak (untuk hisab falak presisi)
+**Yang BERJALAN:** semua halaman, login, CRUD, dashboard mobile/desktop.
+**Yang MATI (batasan HTTP non-localhost):** Kompas sensor HP, Notifikasi Web Push, Install PWA, Service Worker/offline.
 
-Hisab falak memerlukan service eksternal `skyfield-falak-api`. Jalankan lokal di port 5000:
+### Mode B — Akses penuh via ngrok (HTTPS) — direkomendasikan untuk uji HP
+
+Semua fitur hidup termasuk Kompas, Push, dan PWA.
+
+```bash
+# pastikan Django + Falak jalan (lihat Mode A), lalu:
+ngrok http 8000
+```
+
+Salin URL `https://xxxx.ngrok-free.dev` dari output → buka di HP → klik **"Visit Site"** bila muncul halaman peringatan ngrok.
+
+**Agar URL tidak berubah tiap restart** (gratis 1 domain):
+1. https://dashboard.ngrok.com/domains → *Claim a free static domain*.
+2. Jalankan: `ngrok http 8000 --url=<domain-statis>.ngrok-free.dev`
+
+**Alternatif tanpa akun:** Cloudflare Tunnel (tanpa daftar):
+```bash
+winget install --id Cloudflare.cloudflared
+cloudflared tunnel --url http://localhost:8000
+```
+Memunculkan URL `https://xxx.trycloudflare.com` (berubah tiap jalan).
+
+### Menyalakan ulang saat ada yang MATI (checklist pemulihan)
+
+Jalankan pengecekan ini di PowerShell:
+
+```powershell
+# 1) Django hidup?
+Invoke-WebRequest http://127.0.0.1:8000/ -UseBasicParsing
+
+# 2) Falak hidup + ephemeris siap?
+Invoke-RestMethod http://127.0.0.1:5000/health | Select-Object ephemeris_loaded
+
+# 3) Ngrok hidup? (cek URL publik)
+Invoke-RestMethod http://127.0.0.1:4040/api/tunnels | Select-Object -Expand tunnels | Select-Object public_url
+```
+
+Nyalakan yang mati:
+
+```powershell
+# Django (terminal baru, dari folder proyek)
+.venv\Scripts\python.exe manage.py runserver 0.0.0.0:8000
+
+# Falak (terminal baru, dari folder skyfield-falak-api)
+.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 5000
+
+# Ngrok (terminal baru)
+ngrok http 8000
+```
+
+**Tips anti-mati:**
+- Matikan sleep: *Settings → System → Power → Sleep = Never* (layar boleh mati).
+- Internet HP dan laptop harus aktif; laptop jadi "server".
+- Untuk 24/7 sungguhan → deploy ke VPS/hosting (lihat bagian Deployment).
+
+### Menyalakan cepat dengan satu klik (opsional)
+
+Proyek ini menyertakan `start-all.ps1` yang menjalankan Django + Falak + Ngrok sekaligus di terminal terpisah:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start-all.ps1
+```
+
+Bila letak skyfield-falak-api tidak standar, tentukan lokasinya:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start-all.ps1 -FalakDir "D:\tools\skyfield-falak-api"
+# dan domain statis (opsional):
+powershell -ExecutionPolicy Bypass -File .\start-all.ps1 -NgrokUrl "abc-123.ngrok-free.dev"
+```
+
+> **Penting:** jangan menaruh skyfield-falak-api di folder `Temp` — folder itu dapat terhapus. Clone ke lokasi permanen (mis. di samping proyek).
+
+### Cron notifikasi waktu sholat (Windows Task Scheduler)
+
+Notifikasi otomatis (adzan & pengingat imam) butuh perintah ini jalan **tiap menit**:
+
+```powershell
+#sekali saja, jalankan di PowerShell (boleh non-admin):
+schtasks /create /f /sc minute /mo 1 /tn "NotifSholat" /tr "cmd /c cd /d ""%PROJECT_PATH%"" && .venv\Scripts\python.exe manage.py kirim_notif_sholat"
+```
+Ganti `%PROJECT_PATH%` dengan folder proyek Anda. Hapus dengan: `schtasks /delete /tn NotifSholat /f`.
+
+Linux/cPanel: `* * * * * cd /path && .venv/bin/python manage.py kirim_notif_sholat`
+
+### Sinkron harga emas (nisab zakat)
+
+Harga emas diperbarui harian — tambahkan cron Task Scheduler harian:
+
+```bash
+python manage.py sync_harga_emas --history
+```
+
+## Instalasi Service Falak (sekali saja)
 
 ```bash
 git clone https://github.com/avivw/skyfield-falak-api
 cd skyfield-falak-api
 python -m venv .venv
+# Windows:
 .venv\Scripts\pip install -r requirements.txt
-.venv\Scripts\python -m uvicorn main:app --host 127.0.0.1 --port 5000
+# Linux/macOS:
+.venv/bin/pip install -r requirements.txt
 ```
 
-Cek: http://127.0.0.1:5000/health → `"ephemeris_loaded": true`.
-
-> Catatan: service falak butuh ephemeris DE440s (~32 MB) yang diunduh otomatis saat startup.
-
-### Notifikasi (cron)
-
-Kirim notifikasi waktu sholat & pengingat imam (jalankan tiap menit):
-
+Jalankan (port 5000):
 ```bash
-python manage.py kirim_notif_sholat
+# Windows:
+.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 5000
+# Linux/macOS:
+.venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 5000
 ```
 
-Contoh cron (Linux/macOS):
-```
-* * * * * cd /path/aplikasi-masjidku && .venv/bin/python manage.py kirim_notif_sholat
-```
+Cek: http://127.0.0.1:5000/health → `"ephemeris_loaded": true`
+(ephemeris DE440s ~32 MB diunduh otomatis saat pertama kali start — butuh internet).
 
-Web Push memerlukan HTTPS di produksi dan VAPID key. Buat keypair:
+## Notifikasi Web Push (VAPID)
+
+Web Push memerlukan **HTTPS** (pakai Mode B) dan keypair VAPID:
 
 ```bash
 python -c "
@@ -155,7 +267,8 @@ print('PUB=' + b(pub))
 "
 ```
 
-Masukkan hasilnya ke `.env` (`VAPID_PRIVATE_KEY`, `VAPID_PUBLIC_KEY`).
+Isi `VAPID_PRIVATE_KEY` / `VAPID_PUBLIC_KEY` di `.env`. Lalu di HP:
+**Notifikasi → Pengaturan Notifikasi → Aktifkan** → izinkan notifikasi.
 
 ## Kredensial Default (seed_demo)
 
