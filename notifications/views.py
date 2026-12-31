@@ -32,7 +32,7 @@ def settings_view(request):
         if pref.menit_pengingat not in (30, 45, 60, 90):
             pref.menit_pengingat = 60
         js = request.POST.get("jenis_suara")
-        if js in ("beep", "bell", "adzan"):
+        if js in ("beep", "bell", "chime"):
             pref.jenis_suara = js
         pref.save()
         messages.success(request, "Pengaturan notifikasi disimpan.")

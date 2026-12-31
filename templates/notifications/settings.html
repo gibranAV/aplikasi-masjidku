@@ -78,7 +78,7 @@
             <select name="jenis_suara" class="w-full rounded-xl border border-slate-200 bg-sage-50 px-3 py-2.5 text-sm font-bold text-deep outline-none focus:border-emerald-400 focus:bg-white">
                 <option value="beep" {% if pref.jenis_suara == 'beep' %}selected{% endif %}>Beep lembut</option>
                 <option value="bell" {% if pref.jenis_suara == 'bell' %}selected{% endif %}>Nada lonceng</option>
-                <option value="adzan" {% if pref.jenis_suara == 'adzan' %}selected{% endif %}>Nada adzan</option>
+                <option value="chime" {% if pref.jenis_suara == 'chime' %}selected{% endif %}>Nada naik</option>
             </select>
             <button type="button" id="testBtn" class="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-sage-50 px-3 py-2 text-[11px] font-extrabold text-deep"><i class="fa-solid fa-play"></i> Uji suara</button>
         </section>
@@ -144,17 +144,22 @@
     }).catch(() => {});
   }
 
-  // Uji suara sederhana (WebAudio beep) sesuai jenis
+  // Uji suara sederhana (WebAudio) sesuai jenis
   function beep(type) {
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const freq = type === 'bell' ? 880 : type === 'adzan' ? 440 : 660;
-      const o = ctx.createOscillator(); const g = ctx.createGain();
-      o.type = 'sine'; o.frequency.value = freq; o.connect(g); g.connect(ctx.destination);
-      g.gain.setValueAtTime(0.001, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.3, ctx.currentTime + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
-      o.start(); o.stop(ctx.currentTime + 1.3);
+      const tones = type === 'bell' ? [880] : type === 'chime' ? [523.25, 783.99] : [660];
+      const dur = tones.length > 1 ? 0.5 : 1.1;
+      let t0 = ctx.currentTime;
+      tones.forEach(function (freq) {
+        const o = ctx.createOscillator(); const g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = freq; o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(0.001, t0);
+        g.gain.exponentialRampToValueAtTime(0.3, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        o.start(t0); o.stop(t0 + dur + 0.05);
+        t0 += dur + 0.08;
+      });
     } catch (e) {}
   }
   if (testBtn) testBtn.addEventListener('click', () => {

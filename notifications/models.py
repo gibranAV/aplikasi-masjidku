@@ -55,7 +55,7 @@ class NotificationPreference(models.Model):
     SUARA_CHOICES = [
         ("beep", "Beep lembut"),
         ("bell", "Nada lonceng"),
-        ("adzan", "Nada adzan"),
+        ("chime", "Nada naik"),
     ]
     MENIT_CHOICES = [(30, "30 menit"), (45, "45 menit"), (60, "60 menit"), (90, "90 menit")]
 

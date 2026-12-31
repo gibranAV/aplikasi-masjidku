@@ -27,10 +27,10 @@
   function playNotifSound(type) {
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const freq = type === 'bell' ? 880 : type === 'adzan' ? 440 : 660;
-      const reps = type === 'adzan' ? 3 : 1;
+      const tones = type === 'bell' ? [880] : type === 'chime' ? [523.25, 783.99] : [660];
+      const dur = tones.length > 1 ? 0.5 : 1.1;
       let t0 = ctx.currentTime;
-      for (let i = 0; i < reps; i++) {
+      tones.forEach(function (freq) {
         const o = ctx.createOscillator();
         const g = ctx.createGain();
         o.type = 'sine';
@@ -39,11 +39,11 @@
         g.connect(ctx.destination);
         g.gain.setValueAtTime(0.001, t0);
         g.gain.exponentialRampToValueAtTime(0.35, t0 + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.001, t0 + 1.1);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
         o.start(t0);
-        o.stop(t0 + 1.2);
-        t0 += 1.4;
-      }
+        o.stop(t0 + dur + 0.05);
+        t0 += dur + 0.08;
+      });
     } catch (e) {}
   }
 
