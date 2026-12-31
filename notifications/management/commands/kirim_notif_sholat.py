@@ -45,6 +45,12 @@ class Command(BaseCommand):
         for masjid in masjid_qs:
             jadwal = PrayerTime.objects.filter(masjid=masjid, tanggal=today).first()
             if not jadwal:
+                # Pastikan jadwal hari ini tersedia walau tidak ada yang membuka
+                # dashboard (dashboard memuat jadwal secara lazy).
+                from worship.services import refresh_jadwal_harian
+
+                jadwal = refresh_jadwal_harian(masjid, today)
+            if not jadwal:
                 continue
 
             for key, label in WAKTU_LABEL.items():

@@ -8,6 +8,9 @@ load_dotenv(BASE_DIR / ".env")
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-secret-change-me-in-production")
 ALLOWED_HOSTS = ["*"] if os.environ.get("ALLOWED_HOSTS", "*") == "*" else os.environ["ALLOWED_HOSTS"].split(",")
+_csrf_origins = os.environ.get("CSRF_TRUSTED_ORIGINS", "")
+if _csrf_origins:
+    CSRF_TRUSTED_ORIGINS = [o.strip() for o in _csrf_origins.split(",") if o.strip()]
 DEBUG = True
 
 INSTALLED_APPS = [

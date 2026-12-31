@@ -73,6 +73,7 @@
             </button>
             <p id="kbHint" class="mt-2 text-center text-[10.5px] font-semibold text-slate-500">Ketuk untuk mengaktifkan sensor kompas (arahkan &amp; putar HP).</p>
             <p id="kbLiveAngle" class="mt-1 text-center text-[11px] font-extrabold text-champagne-700"></p>
+            <p id="kbAccuracy" class="mt-0.5 text-center text-[10px] font-semibold text-slate-400"></p>
         </div>
         {% endif %}
 
@@ -106,45 +107,108 @@
     const btn = document.getElementById('kbEnable');
     const hint = document.getElementById('kbHint');
     const live = document.getElementById('kbLiveAngle');
+    const accEl = document.getElementById('kbAccuracy');
     if (!ring) return;
 
-    let heading = null, listening = false, gotEvent = false;
+    // --- Tuning sensitivitas kompas -------------------------------------
+    // Semua nilai dalam derajat. Kecilkan SMOOTH_ALPHA bila masih terlalu lincah.
+    const SMOOTH_ALPHA = 0.18;   // 0..1 — makin kecil makin halus & tidak sensitif
+    const SNAP_JUMP = 40;        // lompatan > 40° (HP diputar cepat) diikuti langsung
+    const RENDER_EPS = 0.3;      // abaikan render ulang untuk perubahan < 0.3°
+    const TOL_MASUK = 4;         // masuk zona "tepat" pada ±4°
+    const TOL_KELUAR = 7;        // keluar zona pada ±7° (histeresis anti-kedip)
+    const ACC_WARN = 25;         // akurasi kompas dianggap buruk di atas ±25°
 
-    function setHint(t){ if (hint) hint.textContent = t; }
+    let heading = null;          // heading halus (0..360)
+    let lastRendered = null;
+    let lastStamp = -1;
+    let listening = false, gotEvent = false;
+    let sawAbsolute = false;     // prioritaskan deviceorientationabsolute
+    let inTolerance = false;
+
+    const norm = (a) => ((a % 360) + 360) % 360;
+    const shortest = (from, to) => ((to - from + 540) % 360) - 180;
+
+    function setHint(t) { if (hint) hint.textContent = t; }
+
+    function setAccuracy(acc) {
+        if (!accEl) return;
+        if (acc == null || isNaN(acc) || acc < 0) { accEl.textContent = ''; return; }
+        const a = Math.round(acc);
+        if (a <= 1) { accEl.textContent = 'Akurasi kompas: baik'; accEl.style.color = '#64748b'; return; }
+        accEl.textContent = 'Akurasi kompas ±' + a + '°' + (a > ACC_WARN ? ' — kalibrasi dengan gerakan angka 8' : '');
+        accEl.style.color = a > ACC_WARN ? '#b45309' : '#64748b';
+    }
 
     function apply() {
         if (heading === null) return;
-        ring.style.transform = 'rotate(' + (-heading) + 'deg)';
-        ring.style.transition = 'transform .15s linear';
-        const delta = (QIBLA - heading + 540) % 360 - 180;
+        const shown = Math.round(heading * 100) / 100;
+        if (lastRendered !== null && Math.abs(shortest(lastRendered, shown)) < RENDER_EPS) return;
+        lastRendered = shown;
+        ring.style.transform = 'rotate(' + (-shown) + 'deg)';
+
+        const delta = shortest(heading, QIBLA);
         const absd = Math.abs(delta);
-        let txt = absd < 5 ? 'Tepat menghadap kiblat ✓'
-                : (delta > 0 ? 'Putar ke kanan ' + Math.round(absd) + '°'
-                             : 'Putar ke kiri ' + Math.round(absd) + '°');
-        if (live) { live.textContent = txt; live.style.color = absd < 5 ? '#166534' : ''; }
+
+        // Histeresis: cegah label "tepat" berkedip saat getaran kecil.
+        if (inTolerance) {
+            if (absd > TOL_KELUAR) inTolerance = false;
+        } else if (absd <= TOL_MASUK) {
+            inTolerance = true;
+        }
+
+        let txt;
+        if (inTolerance) {
+            txt = 'Tepat menghadap kiblat ✓';
+        } else if (delta > 0) {
+            txt = 'Putar ke kanan ' + Math.round(absd) + '°';
+        } else {
+            txt = 'Putar ke kiri ' + Math.round(absd) + '°';
+        }
+        if (live) {
+            live.textContent = txt;
+            live.style.color = inTolerance ? '#166534' : '';
+        }
     }
 
-    function onOrient(e) {
+    function onOrient(e, isAbsolute) {
+        // Dua event bisa datang beruntun; lewati yang cap waktunya sama.
+        const stamp = e.timeStamp || 0;
+        if (stamp && stamp === lastStamp) return;
+        lastStamp = stamp;
+
+        if (isAbsolute || e.absolute === true) sawAbsolute = true;
+        else if (sawAbsolute) return;            // abaikan aliran relatif bila absolute tersedia
+
         let h = null;
         if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) {
-            h = e.webkitCompassHeading;              // iOS (kompas sejati)
+            h = e.webkitCompassHeading;          // iOS (kompas sejati)
+            setAccuracy(e.webkitCompassAccuracy);
         } else if (e.webkitCompassAccuracy != null && e.webkitCompassAccuracy < 0) {
-            // iOS akurasi negatif = tidak valid, tunggu event berikutnya
+            return;                              // iOS akurasi negatif = tidak valid
         } else if (e.alpha != null && !isNaN(e.alpha)) {
-            h = 360 - e.alpha;                       // Android (perkiraan)
-        } else if (e.absolute === false && e.alpha != null) {
-            h = 360 - e.alpha;
+            const screenAngle = (screen.orientation && screen.orientation.angle)
+                || window.orientation || 0;      // koreksi orientasi layar
+            h = norm(360 - e.alpha + screenAngle); // Android (perkiraan)
         }
         if (h == null) return;
         gotEvent = true;
-        heading = (h + 360) % 360;
+
+        const target = norm(h);
+        if (heading === null) {
+            heading = target;                    // sampel pertama langsung dipakai
+        } else {
+            const d = shortest(heading, target);
+            heading = Math.abs(d) > SNAP_JUMP
+                ? target                         // putaran cepat: ikuti tanpa lag
+                : norm(heading + d * SMOOTH_ALPHA); // low-pass filter: redam getaran
+        }
         apply();
     }
 
     function attach() {
-        // Daftarkan semua varian; biarkan browser memilih yang didukung.
-        window.addEventListener('deviceorientationabsolute', onOrient, true);
-        window.addEventListener('deviceorientation', onOrient, true);
+        window.addEventListener('deviceorientationabsolute', function (e) { onOrient(e, true); }, true);
+        window.addEventListener('deviceorientation', function (e) { onOrient(e, false); }, true);
         listening = true;
 
         // Deteksi apakah event benar-benar datang dalam 2,5 detik.
@@ -171,6 +235,10 @@
             setHint('Sensor kompas memerlukan HTTPS (atau localhost). Akses via http://IP-LAN diblokir browser.');
             return;
         }
+        ring.style.transition = 'transform .16s cubic-bezier(.22,.61,.36,1)';
+        heading = null;
+        lastRendered = null;
+        sawAbsolute = false;
         if (btn) { btn.innerHTML = '<i class="fa-solid fa-check"></i> Kompas Aktif'; btn.classList.add('bg-emerald-700'); btn.classList.remove('bg-emerald-950'); }
         setHint('Mengaktifkan sensor…');
         attach();

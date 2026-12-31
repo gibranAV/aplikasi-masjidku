@@ -1,0 +1,28 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terjadi kesalahan &middot; Masjid ku</title>
+    <link rel="icon" href="{% static 'icons/favicon.ico' %}" sizes="any">
+    <style>
+        *{box-sizing:border-box}
+        body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#f7f5ef;color:#0B3B2E;font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+        .card{max-width:420px;width:100%;text-align:center;background:#fff;border:1px solid rgba(4,47,36,.08);border-radius:24px;padding:32px 24px;box-shadow:0 24px 48px -32px rgba(4,47,36,.4)}
+        .badge{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:20px;background:#042f24;color:#D4AF37;font-size:22px;font-weight:800;letter-spacing:-.02em}
+        h1{margin:18px 0 6px;font-size:20px;font-weight:800;letter-spacing:-.02em}
+        p{margin:0;font-size:13px;line-height:1.6;color:#5b6b64}
+        a{display:inline-block;margin-top:20px;padding:12px 20px;border-radius:14px;background:#042f24;color:#F3E7C4;font-size:13px;font-weight:800;text-decoration:none}
+        a:active{opacity:.85}
+    </style>
+</head>
+<body>
+    <main class="card">
+        <span class="badge">500</span>
+        <h1>Terjadi kesalahan pada server</h1>
+        <p>Kami sudah mencatat masalah ini. Silakan coba beberapa saat lagi.</p>
+        <a href="/app/">Kembali ke Dashboard</a>
+    </main>
+</body>
+</html>
