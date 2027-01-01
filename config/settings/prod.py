@@ -1,4 +1,5 @@
 import os
+from urllib.parse import unquote, urlparse
 
 from .base import *  # noqa
 
@@ -15,19 +16,20 @@ SECRET_KEY = _orig_secret
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "").split(",") if h.strip()]
 if not ALLOWED_HOSTS:
     raise RuntimeError(
-        "ALLOWED_HOSTS wajib diisi di produksi, mis. ALLOWED_HOSTS=masjidku.id,www.masjidku.id"
+        "ALLOWED_HOSTS wajib diisi di produksi, mis. ALLOWED_HOSTS=almasajid.my.id,www.almasajid.my.id"
     )
 
-_db_url = os.environ.get("DATABASE_URL", "")
-if _db_url.startswith("postgres"):
+_db_url = os.environ.get("DATABASE_URL", "").strip()
+if _db_url.startswith(("postgres://", "postgresql://", "postgres")):
+    _parsed = urlparse(_db_url)
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
-            "NAME": os.environ.get("POSTGRES_DB", "masjidku"),
-            "USER": os.environ.get("POSTGRES_USER", "masjidku"),
-            "PASSWORD": os.environ.get("POSTGRES_PASSWORD", ""),
-            "HOST": os.environ.get("POSTGRES_HOST", "db"),
-            "PORT": os.environ.get("POSTGRES_PORT", "5432"),
+            "NAME": unquote(_parsed.path.lstrip("/")) or os.environ.get("POSTGRES_DB", "almasajid"),
+            "USER": unquote(_parsed.username or "") or os.environ.get("POSTGRES_USER", "almasajid"),
+            "PASSWORD": unquote(_parsed.password or "") or os.environ.get("POSTGRES_PASSWORD", ""),
+            "HOST": _parsed.hostname or os.environ.get("POSTGRES_HOST", "127.0.0.1"),
+            "PORT": str(_parsed.port or os.environ.get("POSTGRES_PORT", "5432")),
             "CONN_MAX_AGE": 60,
         }
     }

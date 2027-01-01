@@ -1,4 +1,4 @@
-"""Generate a modern mosque logo for Masjid ku (PWA + desktop).
+"""Generate a modern mosque logo for Almasajid (PWA + desktop).
 Draw once at high resolution, then downscale for crisp results at all sizes.
 """
 import os

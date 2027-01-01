@@ -1,16 +1,16 @@
-# PRD — Masjid ku
+# PRD — Almasajid
 
 **Product Requirements Document**
 Versi: 1.1 (Draft)
 Tanggal: 20 Desember 2026
-Pemilik produk: Superadmin "Masjid ku"
+Pemilik produk: Superadmin "Almasajid"
 Referensi visual & modul: `example.html` (prototipe portal Masjid At-Taubah Anyar)
 
 ---
 
 ## 1. Ringkasan Produk
 
-**Masjid ku** adalah aplikasi manajemen masjid berbasis web yang dapat dipasang di perangkat mobile (PWA), digunakan oleh seluruh pengurus masjid untuk mengelola data masjid, keuangan, jadwal ibadah, dan kegiatan.
+**Almasajid** adalah aplikasi manajemen masjid berbasis web yang dapat dipasang di perangkat mobile (PWA), digunakan oleh seluruh pengurus masjid untuk mengelola data masjid, keuangan, jadwal ibadah, dan kegiatan.
 
 Platform dikelola oleh **superadmin** (pemilik produk) yang dapat mengatur semua masjid di dalam sistem. Setiap masjid memiliki tim pengurus sendiri dengan data yang terisolasi.
 
@@ -121,7 +121,7 @@ Keterangan: ✅ penuh, 👁️ hanya lihat, ❌ tidak punya akses.
 - Semua query di aplikasi wajib ter-scope ke masjid milik pengguna yang login.
 - Superadmin memakai konteks platform (bukan tenant).
 - Satu pengguna dapat menjadi pengurus di **beberapa masjid** (mis. Anda sebagai superadmin sekaligus pengurus At-Taubah), dengan peran berbeda per masjid.
-- Setiap masjid memiliki **slug unik** untuk URL (contoh: `masjid-attau-bah.masjidku.id` di fase 2, atau `masjidku.id/m/attau-bah` di MVP).
+- Setiap masjid memiliki **slug unik** untuk URL (contoh: `masjid-attau-bah.almasajid.my.id` di fase 2, atau `almasajid.my.id/m/attau-bah` di MVP).
 - Setiap masjid dapat memiliki **unit** opsional. Di MVP hanya unit **Badan Wakaf** yang didukung, dengan buku kas dan laporan terpisah dari kas utama masjid.
 
 ---
@@ -288,7 +288,7 @@ flowchart TB
 
 ### 10.3 Struktur Modul Django
 ```
-masjidku/
+almasajid/
 ├── config/            # settings, urls, wsgi/asgi
 ├── accounts/          # User kustom, auth, invitation, profil akun
 ├── platforms/         # Superadmin: kelola masjid, statistik, audit

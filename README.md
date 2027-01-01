@@ -1,4 +1,4 @@
-# Masjid ku — Aplikasi Masjid Digital
+# Almasajid — Aplikasi Masjid Digital
 
 Platform manajemen masjid multi-tenant: jadwal sholat & ibadah, keuangan masjid &
 wakaf, petugas & khutbah, astronomi (kalender Hijriah, arah kiblat, hisab hilal,
@@ -60,7 +60,7 @@ cp .env.example .env
 DEBUG=true
 DJANGO_SECRET_KEY=dev-secret-change-me-in-production
 ALLOWED_HOSTS=*
-SITE_NAME=Masjid ku
+SITE_NAME=Almasajid
 SITE_URL=http://127.0.0.1:8000
 
 # Astronomi / Ilmu Falak (skyfield-falak-api). Kosong = fallback hitungan lokal.
@@ -71,7 +71,7 @@ FALAK_EPHEMERIS_PATH=
 # Web Push (VAPID) — buat keypair sendiri (lihat bagian Notifikasi)
 VAPID_PUBLIC_KEY=
 VAPID_PRIVATE_KEY=
-VAPID_ADMIN_EMAIL=admin@masjidku.id
+VAPID_ADMIN_EMAIL=admin@almasajid.my.id
 ```
 
 ## Basis Data
@@ -86,7 +86,7 @@ python manage.py createsuperuser   # opsional, atau pakai seed_demo
 ```bash
 python manage.py seed_demo
 # Membuat superadmin + masjid demo "Masjid At-Taubah Anyar" + data contoh
-# Login: admin@masjidku.id / admin123
+# Login: admin@almasajid.my.id / admin123
 ```
 
 ### Titik observasi hilal (referensi)
@@ -314,9 +314,9 @@ Isi `VAPID_PRIVATE_KEY` / `VAPID_PUBLIC_KEY` di `.env`. Lalu di HP:
 
 | Akun | Email | Kata sandi |
 |------|-------|------------|
-| Superadmin Platform | `admin@masjidku.id` | `admin123` |
-| Bendahara DKM | `bendahara.attau@masjidku.id` | `admin123` |
-| Bendahara Wakaf | `bendahara.wakaf@masjidku.id` | `admin123` |
+| Superadmin Platform | `admin@almasajid.my.id` | `admin123` |
+| Bendahara DKM | `bendahara.attau@almasajid.my.id` | `admin123` |
+| Bendahara Wakaf | `bendahara.wakaf@almasajid.my.id` | `admin123` |
 
 > Superadmin membuat akun pengurus/petugas per masjid lewat menu **Platform → Pengguna**.
 

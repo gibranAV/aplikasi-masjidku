@@ -17,10 +17,10 @@ class WorshipTestCase(TestCase):
             slug="attau-bah", nama="Masjid At-Taubah Anyar", kota="Serang",
             provinsi="Banten", status="aktif", lat=-6.0714, lng=105.9150,
         )
-        self.admin = User.objects.create_user("admin@masjidku.id", "admin123", nama="Admin DKM")
+        self.admin = User.objects.create_user("admin@almasajid.my.id", "admin123", nama="Admin DKM")
         Membership.objects.create(user=self.admin, masjid=self.masjid, peran="admin_dkm", status="aktif")
         self.client = Client()
-        self.client.login(email="admin@masjidku.id", password="admin123")
+        self.client.login(email="admin@almasajid.my.id", password="admin123")
 
     def test_jadwal_list_renders(self):
         PrayerTime.objects.create(
@@ -50,7 +50,7 @@ class WorshipTestCase(TestCase):
 
     def test_report_unavailable_creates_report(self):
         officer = OfficerProfile.objects.create(masjid=self.masjid, nama="Ust. Ahmad", peran="imam",
-                                                user=User.objects.create_user("ahmad@masjidku.id", "admin123"))
+                                                user=User.objects.create_user("ahmad@almasajid.my.id", "admin123"))
         r = self.client.post(reverse("worship:availability_create"), {
             "officer": officer.pk, "tanggal": date.today().isoformat(), "waktu": "subuh",
             "alasan": "Sakit",
@@ -305,12 +305,12 @@ class ImamAksiAturanTestCase(TestCase):
             slug="attau-bah", nama="Masjid At-Taubah Anyar", kota="Serang",
             provinsi="Banten", status="aktif",
         )
-        self.pengelola = User.objects.create_user("pengelola@masjidku.id", "admin123", nama="Pengelola")
+        self.pengelola = User.objects.create_user("pengelola@almasajid.my.id", "admin123", nama="Pengelola")
         Membership.objects.create(user=self.pengelola, masjid=self.masjid, peran="admin_dkm", status="aktif")
-        self.sekretaris = User.objects.create_user("sekretaris@masjidku.id", "admin123", nama="Sekretaris")
+        self.sekretaris = User.objects.create_user("sekretaris@almasajid.my.id", "admin123", nama="Sekretaris")
         Membership.objects.create(user=self.sekretaris, masjid=self.masjid, peran="sekretaris", status="aktif")
 
-        self.user_nazmudin = User.objects.create_user("nazmudin@masjidku.id", "admin123", nama="Nazmudin")
+        self.user_nazmudin = User.objects.create_user("nazmudin@almasajid.my.id", "admin123", nama="Nazmudin")
         Membership.objects.create(user=self.user_nazmudin, masjid=self.masjid, peran="petugas_ibadah", status="aktif")
         self.imam_subuh = OfficerProfile.objects.create(
             masjid=self.masjid, nama="Ust. Nazmudin", peran="imam", kategori="harian",
@@ -508,12 +508,12 @@ class KhutbahBlokTestCase(TestCase):
             slug="attau-bah", nama="Masjid At-Taubah Anyar", kota="Serang",
             provinsi="Banten", status="aktif",
         )
-        self.admin = User.objects.create_user("admin.attau@masjidku.id", "admin123", nama="Admin DKM")
+        self.admin = User.objects.create_user("admin.attau@almasajid.my.id", "admin123", nama="Admin DKM")
         Membership.objects.create(user=self.admin, masjid=self.masjid, peran="admin_dkm", status="aktif")
-        self.jamaah_user = User.objects.create_user("jamaah@masjidku.id", "admin123", nama="Jamaah")
+        self.jamaah_user = User.objects.create_user("jamaah@almasajid.my.id", "admin123", nama="Jamaah")
         Membership.objects.create(user=self.jamaah_user, masjid=self.masjid, peran="jamaah", status="aktif", undangan_diterima=True)
         self.client = Client()
-        self.client.login(email="admin.attau@masjidku.id", password="admin123")
+        self.client.login(email="admin.attau@almasajid.my.id", password="admin123")
 
         from worship.models import Khutbah
         blocks = [
@@ -678,7 +678,7 @@ class KhutbahBlokTestCase(TestCase):
 
     def test_jamaah_tidak_bisa_masuk_editor(self):
         c = Client()
-        c.login(email="jamaah@masjidku.id", password="admin123")
+        c.login(email="jamaah@almasajid.my.id", password="admin123")
         r = c.get(reverse("worship:khutbah_editor_list"))
         self.assertEqual(r.status_code, 403)
         r = c.get(reverse("worship:khutbah_add"))
@@ -714,12 +714,12 @@ class KajianBlokTestCase(TestCase):
             slug="attau-bah", nama="Masjid At-Taubah Anyar", kota="Serang",
             provinsi="Banten", status="aktif",
         )
-        self.admin = User.objects.create_user("admin.attau@masjidku.id", "admin123", nama="Admin DKM")
+        self.admin = User.objects.create_user("admin.attau@almasajid.my.id", "admin123", nama="Admin DKM")
         Membership.objects.create(user=self.admin, masjid=self.masjid, peran="admin_dkm", status="aktif")
-        self.jamaah_user = User.objects.create_user("jamaah@masjidku.id", "admin123", nama="Jamaah")
+        self.jamaah_user = User.objects.create_user("jamaah@almasajid.my.id", "admin123", nama="Jamaah")
         Membership.objects.create(user=self.jamaah_user, masjid=self.masjid, peran="jamaah", status="aktif", undangan_diterima=True)
         self.client = Client()
-        self.client.login(email="admin.attau@masjidku.id", password="admin123")
+        self.client.login(email="admin.attau@almasajid.my.id", password="admin123")
 
         from worship.models import KajianEvent
 
@@ -852,7 +852,7 @@ class KajianBlokTestCase(TestCase):
         self.assertNotIn("Pemisah", h)
 
         c = Client()
-        c.login(email="jamaah@masjidku.id", password="admin123")
+        c.login(email="jamaah@almasajid.my.id", password="admin123")
         self.assertEqual(c.get(reverse("worship:kajian_editor_list")).status_code, 403)
         self.assertEqual(c.get(reverse("worship:kajian_add")).status_code, 403)
         self.assertEqual(c.get(reverse("worship:kajian_list")).status_code, 200)
@@ -879,10 +879,10 @@ class KalkulatorTestCase(TestCase):
             slug="attau-bah", nama="Masjid At-Taubah Anyar", kota="Serang",
             provinsi="Banten", status="aktif",
         )
-        self.admin = User.objects.create_user("admin.attau@masjidku.id", "admin123", nama="Admin DKM")
+        self.admin = User.objects.create_user("admin.attau@almasajid.my.id", "admin123", nama="Admin DKM")
         Membership.objects.create(user=self.admin, masjid=self.masjid, peran="admin_dkm", status="aktif")
         self.client = Client()
-        self.client.login(email="admin.attau@masjidku.id", password="admin123")
+        self.client.login(email="admin.attau@almasajid.my.id", password="admin123")
 
         from worship.models import HargaEmasHarian
 
@@ -1132,10 +1132,10 @@ class JadwalAutoRefreshTestCase(TestCase):
             slug="attau-bah", nama="Masjid At-Taubah Anyar", kota="Serang",
             provinsi="Banten", status="aktif", lat=-6.05, lng=105.92,
         )
-        self.admin = User.objects.create_user("admin.attau@masjidku.id", "admin123", nama="Admin DKM")
+        self.admin = User.objects.create_user("admin.attau@almasajid.my.id", "admin123", nama="Admin DKM")
         Membership.objects.create(user=self.admin, masjid=self.masjid, peran="admin_dkm", status="aktif")
         self.client = Client()
-        self.client.login(email="admin.attau@masjidku.id", password="admin123")
+        self.client.login(email="admin.attau@almasajid.my.id", password="admin123")
         self.fake = {"Imsak": "04:15", "Fajr": "04:25 (+07)", "Sunrise": "05:50", "Dhuha": "06:13",
                      "Dhuhr": "12:05", "Asr": "15:15", "Maghrib": "18:09", "Isha": "19:15"}
 
@@ -1193,10 +1193,10 @@ class PetugasHariIniTestCase(TestCase):
             slug="attau-bah", nama="Masjid At-Taubah Anyar", kota="Serang",
             provinsi="Banten", status="aktif", lat=-6.0529, lng=105.9225,
         )
-        self.admin = User.objects.create_user("admin.attau@masjidku.id", "admin123", nama="Admin DKM")
+        self.admin = User.objects.create_user("admin.attau@almasajid.my.id", "admin123", nama="Admin DKM")
         Membership.objects.create(user=self.admin, masjid=self.masjid, peran="admin_dkm", status="aktif")
         self.client = Client()
-        self.client.login(email="admin.attau@masjidku.id", password="admin123")
+        self.client.login(email="admin.attau@almasajid.my.id", password="admin123")
 
         from worship.models import ImamRuleConfig, OfficerProfile, PrayerTime
 
@@ -1316,11 +1316,11 @@ class PetugasRekomendasiTestCase(TestCase):
             slug="attau-bah", nama="Masjid At-Taubah Anyar", kota="Serang",
             provinsi="Banten", status="aktif",
         )
-        self.admin = User.objects.create_user("admin.attau@masjidku.id", "admin123", nama="Admin DKM")
+        self.admin = User.objects.create_user("admin.attau@almasajid.my.id", "admin123", nama="Admin DKM")
         Membership.objects.create(user=self.admin, masjid=self.masjid, peran="admin_dkm", status="aktif")
         self.client = Client()
-        self.client.login(email="admin.attau@masjidku.id", password="admin123")
-        self.petugas_user = User.objects.create_user("imam@masjidku.id", "admin123", nama="Imam Akun")
+        self.client.login(email="admin.attau@almasajid.my.id", password="admin123")
+        self.petugas_user = User.objects.create_user("imam@almasajid.my.id", "admin123", nama="Imam Akun")
         Membership.objects.create(user=self.petugas_user, masjid=self.masjid, peran="petugas_ibadah", status="aktif")
         self.officer = OfficerProfile.objects.create(
             masjid=self.masjid, nama="Ust. Ahmad", peran="imam", kategori="harian", is_active=True,
@@ -1440,7 +1440,7 @@ class PetugasRekomendasiTestCase(TestCase):
     def test_8_officer_form_menautkan_akun_dan_tampil_di_daftar(self):
         h = self.client.get(reverse("worship:officers")).content.decode()
         self.assertIn("Akun tertaut", h)
-        self.assertIn("imam@masjidku.id", h)
+        self.assertIn("imam@almasajid.my.id", h)
         r = self.client.get(reverse("worship:officer_edit", args=[self.officer.pk]))
         self.assertEqual(r.status_code, 200)
         self.assertIn('name="user"', r.content.decode())

@@ -15,11 +15,11 @@ class FinanceTestCase(TestCase):
             slug="attau-bah", nama="Masjid At-Taubah Anyar", kota="Serang",
             provinsi="Banten", status="aktif",
         )
-        self.bendahara = User.objects.create_user("bendahara@masjidku.id", "admin123", nama="Bendahara")
+        self.bendahara = User.objects.create_user("bendahara@almasajid.my.id", "admin123", nama="Bendahara")
         Membership.objects.create(user=self.bendahara, masjid=self.masjid, peran="bendahara", status="aktif")
         self.kategori = FundCategory.objects.create(masjid=self.masjid, nama="Infaq Jumat", jenis="donasi")
         self.client = Client()
-        self.client.login(email="bendahara@masjidku.id", password="admin123")
+        self.client.login(email="bendahara@almasajid.my.id", password="admin123")
 
     def test_transaction_create_via_view(self):
         r = self.client.post(reverse("finance:transaksi_tambah"), {
@@ -111,7 +111,7 @@ class DashboardKeuanganBaruTestCase(TestCase):
             slug="attau-bah", nama="Masjid At-Taubah Anyar", kota="Serang",
             provinsi="Banten", status="aktif",
         )
-        self.bendahara = User.objects.create_user("bendahara@masjidku.id", "admin123", nama="Bendahara")
+        self.bendahara = User.objects.create_user("bendahara@almasajid.my.id", "admin123", nama="Bendahara")
         Membership.objects.create(user=self.bendahara, masjid=self.masjid, peran="bendahara", status="aktif")
         self.infaq = FundCategory.objects.create(masjid=self.masjid, nama="Infaq Jumat", jenis="donasi")
         self.ops = FundCategory.objects.create(masjid=self.masjid, nama="Operasional", jenis="operasional")
@@ -126,7 +126,7 @@ class DashboardKeuanganBaruTestCase(TestCase):
         Budget.objects.create(masjid=self.masjid, kategori=self.ops, periode=self.periode, jenis="keluar",
                               nominal=Decimal("300000"))
         self.client = Client()
-        self.client.login(email="bendahara@masjidku.id", password="admin123")
+        self.client.login(email="bendahara@almasajid.my.id", password="admin123")
 
     def test_dashboard_konteks_baru_dan_tampilan(self):
         from django.utils import timezone as tz
@@ -195,13 +195,13 @@ class WakafSplitTestCase(TestCase):
             slug="attau-bah", nama="Masjid At-Taubah Anyar", kota="Serang",
             provinsi="Banten", status="aktif",
         )
-        self.admin = User.objects.create_user("admin@masjidku.id", "admin123", nama="Admin")
+        self.admin = User.objects.create_user("admin@almasajid.my.id", "admin123", nama="Admin")
         self.admin.is_platform_admin = True
         self.admin.save()
         Membership.objects.create(user=self.admin, masjid=self.masjid, peran="admin_dkm", status="aktif")
-        self.b_wakaf = User.objects.create_user("bw@masjidku.id", "admin123", nama="Bendahara Wakaf")
+        self.b_wakaf = User.objects.create_user("bw@almasajid.my.id", "admin123", nama="Bendahara Wakaf")
         Membership.objects.create(user=self.b_wakaf, masjid=self.masjid, peran="bendahara_wakaf", status="aktif")
-        self.b_masjid = User.objects.create_user("bm@masjidku.id", "admin123", nama="Bendahara Masjid")
+        self.b_masjid = User.objects.create_user("bm@almasajid.my.id", "admin123", nama="Bendahara Masjid")
         Membership.objects.create(user=self.b_masjid, masjid=self.masjid, peran="bendahara", status="aktif")
         self.kat_m = FundCategory.objects.create(masjid=self.masjid, scope="masjid", nama="Operasional", jenis="operasional")
         self.kat_w = FundCategory.objects.create(masjid=self.masjid, scope="wakaf", nama="Wakaf Uang", jenis="donasi")

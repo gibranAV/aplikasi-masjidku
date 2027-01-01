@@ -13,7 +13,7 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--password", default="admin123", help="Kata sandi superadmin")
-        parser.add_argument("--email", default="admin@masjidku.id", help="Email superadmin")
+        parser.add_argument("--email", default="admin@almasajid.my.id", help="Email superadmin")
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -22,7 +22,7 @@ class Command(BaseCommand):
 
         user, created = User.objects.get_or_create(
             email=email,
-            defaults={"nama": "Superadmin Masjid ku", "is_staff": True, "is_superuser": True,
+            defaults={"nama": "Superadmin Almasajid", "is_staff": True, "is_superuser": True,
                       "is_platform_admin": True, "is_active": True, "email_verified": True},
         )
         if created or not user.has_usable_password():
@@ -43,7 +43,7 @@ class Command(BaseCommand):
                 "lat": -6.0714,
                 "lng": 105.9150,
                 "zona_waktu": "Asia/Jakarta",
-                "deskripsi": "Masjid demo untuk mencoba aplikasi Masjid ku.",
+                "deskripsi": "Masjid demo untuk mencoba aplikasi Almasajid.",
                 "kapasitas": 1000,
                 "telepon": "0254-xxxxxx",
                 "whatsapp": "0812xxxxxxxx",
@@ -58,25 +58,25 @@ class Command(BaseCommand):
             self.stdout.write(f"Masjid sudah ada: {masjid.nama}")
 
         admin, admin_created = User.objects.get_or_create(
-            email="admin.attau@masjidku.id",
+            email="admin.attau@almasajid.my.id",
             defaults={"nama": "Admin At-Taubah", "is_active": True},
         )
         if admin_created or not admin.has_usable_password():
             admin.set_password(pw)
             admin.save()
-            self.stdout.write(self.style.SUCCESS(f"Admin DKM dibuat: admin.attau@masjidku.id / {pw}"))
+            self.stdout.write(self.style.SUCCESS(f"Admin DKM dibuat: admin.attau@almasajid.my.id / {pw}"))
         Membership.objects.get_or_create(
             user=admin, masjid=masjid, peran="admin_dkm", status="aktif", undangan_diterima=True,
         )
 
         bendahara, bendahara_created = User.objects.get_or_create(
-            email="bendahara.attau@masjidku.id",
+            email="bendahara.attau@almasajid.my.id",
             defaults={"nama": "Bendahara DKM", "is_active": True},
         )
         if bendahara_created or not bendahara.has_usable_password():
             bendahara.set_password(pw)
             bendahara.save()
-            self.stdout.write(self.style.SUCCESS(f"Bendahara dibuat: bendahara.attau@masjidku.id / {pw}"))
+            self.stdout.write(self.style.SUCCESS(f"Bendahara dibuat: bendahara.attau@almasajid.my.id / {pw}"))
         Membership.objects.get_or_create(
             user=bendahara, masjid=masjid, peran="bendahara", status="aktif", undangan_diterima=True,
         )
@@ -93,13 +93,13 @@ class Command(BaseCommand):
 
         # Bendahara Wakaf (akun & keanggotaan dibuat superadmin, bukan self-register)
         wakaf_bend, wakaf_created = User.objects.get_or_create(
-            email="bendahara.wakaf@masjidku.id",
+            email="bendahara.wakaf@almasajid.my.id",
             defaults={"nama": "Bendahara Wakaf At-Taubah", "is_active": True},
         )
         if wakaf_created or not wakaf_bend.has_usable_password():
             wakaf_bend.set_password(pw)
             wakaf_bend.save()
-            self.stdout.write(self.style.SUCCESS(f"Bendahara Wakaf dibuat: bendahara.wakaf@masjidku.id / {pw}"))
+            self.stdout.write(self.style.SUCCESS(f"Bendahara Wakaf dibuat: bendahara.wakaf@almasajid.my.id / {pw}"))
         Membership.objects.get_or_create(
             user=wakaf_bend, masjid=masjid, peran="bendahara_wakaf", status="aktif", undangan_diterima=True,
         )

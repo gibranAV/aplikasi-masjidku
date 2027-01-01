@@ -99,7 +99,7 @@ AUTH_PASSWORD_VALIDATORS = [
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
-        "LOCATION": "masjidku",
+        "LOCATION": "almasajid",
     }
 }
 
@@ -109,15 +109,15 @@ EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "25"))
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "true").lower() == "true"
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@masjidku.id")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@almasajid.my.id")
 
 CELERY_TASK_ALWAYS_EAGER = os.environ.get("CELERY_TASK_ALWAYS_EAGER", "true").lower() == "true"
 CELERY_BROKER_URL = os.environ.get("REDIS_URL", "")
 CELERY_RESULT_BACKEND = os.environ.get("REDIS_URL", "")
 
-SITE_NAME = os.environ.get("SITE_NAME", "Masjid ku")
+SITE_NAME = os.environ.get("SITE_NAME", "Almasajid")
 SITE_URL = os.environ.get("SITE_URL", "http://127.0.0.1:8000")
-SUPERADMIN_EMAIL = os.environ.get("SUPERADMIN_EMAIL", "admin@masjidku.id")
+SUPERADMIN_EMAIL = os.environ.get("SUPERADMIN_EMAIL", "admin@almasajid.my.id")
 
 # --- Astronomi / Ilmu Falak (skyfield-falak-api) ---
 # Base URL service falak. Kosong = fitur falak nonaktif (fallback hitungan lokal).
@@ -128,7 +128,7 @@ FALAK_API_TIMEOUT = float(os.environ.get("FALAK_API_TIMEOUT", "20"))
 FALAK_EPHEMERIS_PATH = os.environ.get("FALAK_EPHEMERIS_PATH", "")
 VAPID_PUBLIC_KEY = os.environ.get("VAPID_PUBLIC_KEY", "")
 VAPID_PRIVATE_KEY = os.environ.get("VAPID_PRIVATE_KEY", "")
-VAPID_ADMIN_EMAIL = os.environ.get("VAPID_ADMIN_EMAIL", "admin@masjidku.id")
+VAPID_ADMIN_EMAIL = os.environ.get("VAPID_ADMIN_EMAIL", "admin@almasajid.my.id")
 
 # Aturan retensi (PRD)
 RETENTION_TRANSACTION_YEARS = 10

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>{% block title %}{{ title|default:"Masjid ku" }}{% endblock %}</title>
+    <title>{% block title %}{{ title|default:"Almasajid" }}{% endblock %}</title>
     <style>html,body{background:#f7f5ef;margin:0}
     .sidenav-link{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;font-size:13px;font-weight:700;color:#5b6b64;transition:.15s}
     .sidenav-link:hover{background:#eef3ef;color:#042f24}
@@ -28,7 +28,7 @@
     <meta name="theme-color" content="#042F24">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Masjid ku">
+    <meta name="apple-mobile-web-app-title" content="Almasajid">
     <link rel="icon" href="{% static 'icons/favicon.ico' %}" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="{% static 'icons/icon-32.png' %}">
     <link rel="icon" type="image/png" sizes="192x192" href="{% static 'icons/icon-192.png' %}">
@@ -43,7 +43,7 @@
     <div class="mx-auto w-full max-w-6xl px-4">
         <div class="flex h-14 items-center justify-between gap-2">
             <a href="{% url 'dashboard:home' %}" class="min-w-0">
-                <span class="block truncate text-base font-extrabold leading-tight lg:text-xl">{{ active_masjid.nama|default:"Masjid ku" }}</span>
+                <span class="block truncate text-base font-extrabold leading-tight lg:text-xl">{{ active_masjid.nama|default:"Almasajid" }}</span>
             </a>
             <div class="flex items-center gap-1">
                 <a href="{% url 'notifications:center' %}" class="relative grid h-10 w-10 place-items-center rounded-full text-champagne-100 transition hover:bg-white/10" aria-label="Notifikasi">
@@ -61,8 +61,8 @@
 <header class="bg-emerald-950 text-champagne-100">
     <div class="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4">
         <a href="{% url 'accounts:landing' %}" class="flex items-center gap-2 font-extrabold">
-            <img src="{% static 'icons/icon-192.png' %}" alt="Masjid ku" class="h-8 w-8 rounded-xl" width="32" height="32">
-            Masjid ku
+            <img src="{% static 'icons/icon-192.png' %}" alt="Almasajid" class="h-8 w-8 rounded-xl" width="32" height="32">
+            Almasajid
         </a>
         <a href="{% url 'accounts:login' %}" class="rounded-xl bg-champagne-400 px-4 py-2 text-xs font-extrabold text-emerald-950">Masuk</a>
     </div>
@@ -75,9 +75,9 @@
 <aside class="hidden w-60 shrink-0 lg:block">
     <div class="sticky top-20 py-6">
         <div class="mb-5 flex items-center gap-2.5 px-2">
-            <img src="{% static 'icons/icon-192.png' %}" alt="Masjid ku" class="h-10 w-10 shrink-0 rounded-2xl shadow" width="40" height="40">
+            <img src="{% static 'icons/icon-192.png' %}" alt="Almasajid" class="h-10 w-10 shrink-0 rounded-2xl shadow" width="40" height="40">
             <div class="min-w-0">
-                <p class="truncate text-sm font-extrabold leading-tight text-deep">{{ active_masjid.nama|default:"Masjid ku" }}</p>
+                <p class="truncate text-sm font-extrabold leading-tight text-deep">{{ active_masjid.nama|default:"Almasajid" }}</p>
                 <p class="truncate text-[10px] font-semibold text-slate-400">{% if is_platform_admin %}Superadmin Platform{% else %}{{ active_membership.get_peran_display|default:"Pengurus" }}{% endif %}</p>
             </div>
         </div>

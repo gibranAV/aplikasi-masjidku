@@ -59,7 +59,7 @@ def send_push_all(user, judul, isi, url="/app/notifikasi/", suara=False, jenis_s
                 data=payload,
                 vapid_private_key=settings.VAPID_PRIVATE_KEY,
                 vapid_public_key=getattr(settings, "VAPID_PUBLIC_KEY", ""),
-                vapid_claims={"sub": f"mailto:{getattr(settings, 'VAPID_ADMIN_EMAIL', 'admin@masjidku.id')}"},
+                vapid_claims={"sub": f"mailto:{getattr(settings, 'VAPID_ADMIN_EMAIL', 'admin@almasajid.my.id')}"},
             )
             sent += 1
         except Exception:

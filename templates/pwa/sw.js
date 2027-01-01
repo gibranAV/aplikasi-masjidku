@@ -1,4 +1,4 @@
-const CACHE_NAME = 'masjidku-v4';
+const CACHE_NAME = 'almasajid-v4';
 const OFFLINE_URL = '/offline/';
 const PRECACHE = [
   '/offline/',
@@ -83,7 +83,7 @@ self.addEventListener('fetch', (event) => {
 });
 
 self.addEventListener('push', (event) => {
-  let data = { title: 'Masjid ku', body: 'Ada notifikasi baru.' };
+  let data = { title: 'Almasajid', body: 'Ada notifikasi baru.' };
   try {
     if (event.data) data = event.data.json();
   } catch (e) {
@@ -101,11 +101,11 @@ self.addEventListener('push', (event) => {
         });
       } catch (e) {}
     }
-    await self.registration.showNotification(data.title || 'Masjid ku', {
+    await self.registration.showNotification(data.title || 'Almasajid', {
       body: data.body || '',
       icon: '/static/icons/icon-192.png',
       badge: '/static/icons/icon-192.png',
-      tag: data.tag || 'masjidku-notif',
+      tag: data.tag || 'almasajid-notif',
       renotify: true,
       vibrate: wantSound ? [200, 100, 200] : undefined,
       data: { url: data.url || '/app/notifikasi/' },

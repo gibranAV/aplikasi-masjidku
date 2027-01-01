@@ -15,40 +15,40 @@ def make_masjid():
 
 class LoginAndAccessTestCase(TestCase):
     def setUp(self):
-        self.sa = User.objects.create_superuser("admin@masjidku.id", "admin123", nama="Superadmin")
+        self.sa = User.objects.create_superuser("admin@almasajid.my.id", "admin123", nama="Superadmin")
         self.masjid = make_masjid()
-        self.admin = User.objects.create_user("admin.attau@masjidku.id", "admin123", nama="Admin At-Taubah")
+        self.admin = User.objects.create_user("admin.attau@almasajid.my.id", "admin123", nama="Admin At-Taubah")
         Membership.objects.create(user=self.admin, masjid=self.masjid, peran="admin_dkm", status="aktif")
-        self.bendahara = User.objects.create_user("bendahara.attau@masjidku.id", "admin123", nama="Bendahara DKM")
+        self.bendahara = User.objects.create_user("bendahara.attau@almasajid.my.id", "admin123", nama="Bendahara DKM")
         Membership.objects.create(user=self.bendahara, masjid=self.masjid, peran="bendahara", status="aktif")
 
     def test_superadmin_can_open_platform_dashboard(self):
         c = Client()
-        self.assertTrue(c.login(email="admin@masjidku.id", password="admin123"))
+        self.assertTrue(c.login(email="admin@almasajid.my.id", password="admin123"))
         r = c.get(reverse("platforms:dashboard"))
         self.assertEqual(r.status_code, 200)
 
     def test_admin_dkm_dashboard_masjid(self):
         c = Client()
-        self.assertTrue(c.login(email="admin.attau@masjidku.id", password="admin123"))
+        self.assertTrue(c.login(email="admin.attau@almasajid.my.id", password="admin123"))
         r = c.get(reverse("dashboard:masjid", args=[self.masjid.slug]))
         self.assertEqual(r.status_code, 200)
 
     def test_bendahara_can_open_finance_dashboard(self):
         c = Client()
-        self.assertTrue(c.login(email="bendahara.attau@masjidku.id", password="admin123"))
+        self.assertTrue(c.login(email="bendahara.attau@almasajid.my.id", password="admin123"))
         r = c.get(reverse("finance:dashboard"))
         self.assertEqual(r.status_code, 200)
 
     def test_bendahara_forbidden_from_ibadah_dashboard(self):
         c = Client()
-        self.assertTrue(c.login(email="bendahara.attau@masjidku.id", password="admin123"))
+        self.assertTrue(c.login(email="bendahara.attau@almasajid.my.id", password="admin123"))
         r = c.get(reverse("worship:dashboard"))
         self.assertEqual(r.status_code, 403)
 
     def test_bendahara_forbidden_from_platform_dashboard(self):
         c = Client()
-        self.assertTrue(c.login(email="bendahara.attau@masjidku.id", password="admin123"))
+        self.assertTrue(c.login(email="bendahara.attau@almasajid.my.id", password="admin123"))
         r = c.get(reverse("platforms:dashboard"))
         self.assertEqual(r.status_code, 403)
 
@@ -61,18 +61,18 @@ class LoginAndAccessTestCase(TestCase):
 
     def test_wrong_password_rejected(self):
         c = Client()
-        r = c.post(reverse("accounts:login"), {"email": "admin@masjidku.id", "password": "salah"})
+        r = c.post(reverse("accounts:login"), {"email": "admin@almasajid.my.id", "password": "salah"})
         self.assertEqual(r.status_code, 200)
         self.assertFalse(r.wsgi_request.user.is_authenticated)
 
 
 class PermissionMatrixTestCase(TestCase):
     def setUp(self):
-        self.sa = User.objects.create_superuser("admin@masjidku.id", "admin123", nama="Superadmin")
+        self.sa = User.objects.create_superuser("admin@almasajid.my.id", "admin123", nama="Superadmin")
         self.masjid = make_masjid()
-        self.admin = User.objects.create_user("admin.attau@masjidku.id", "admin123", nama="Admin At-Taubah")
+        self.admin = User.objects.create_user("admin.attau@almasajid.my.id", "admin123", nama="Admin At-Taubah")
         Membership.objects.create(user=self.admin, masjid=self.masjid, peran="admin_dkm", status="aktif")
-        self.bendahara = User.objects.create_user("bendahara.attau@masjidku.id", "admin123", nama="Bendahara DKM")
+        self.bendahara = User.objects.create_user("bendahara.attau@almasajid.my.id", "admin123", nama="Bendahara DKM")
         Membership.objects.create(user=self.bendahara, masjid=self.masjid, peran="bendahara", status="aktif")
 
     def test_platform_admin_full_everywhere(self):
@@ -96,26 +96,26 @@ class PermissionMatrixTestCase(TestCase):
         self.assertFalse(can_edit(self.bendahara, "mosque.announcements", self.masjid))
 
     def test_non_member_has_no_permission(self):
-        outsider = User.objects.create_user("luar@masjidku.id", "admin123", nama="Orang Luar")
+        outsider = User.objects.create_user("luar@almasajid.my.id", "admin123", nama="Orang Luar")
         self.assertIsNone(permission_level(outsider, "finance.transactions", self.masjid))
 
 
 class AccountSettingsTestCase(TestCase):
     def setUp(self):
         self.masjid = make_masjid()
-        self.admin = User.objects.create_user("admin.attau@masjidku.id", "admin123", nama="Admin At-Taubah")
+        self.admin = User.objects.create_user("admin.attau@almasajid.my.id", "admin123", nama="Admin At-Taubah")
         Membership.objects.create(user=self.admin, masjid=self.masjid, peran="admin_dkm", status="aktif")
-        self.bendahara = User.objects.create_user("bendahara.attau@masjidku.id", "admin123", nama="Bendahara DKM")
+        self.bendahara = User.objects.create_user("bendahara.attau@almasajid.my.id", "admin123", nama="Bendahara DKM")
         Membership.objects.create(user=self.bendahara, masjid=self.masjid, peran="bendahara", status="aktif")
 
     def test_account_subpages_render(self):
-        self.client.login(email="admin.attau@masjidku.id", password="admin123")
+        self.client.login(email="admin.attau@almasajid.my.id", password="admin123")
         for name in ("accounts:account", "accounts:account_profile", "accounts:account_security", "accounts:account_settings", "accounts:account_about"):
             r = self.client.get(reverse(name))
             self.assertEqual(r.status_code, 200, name)
 
     def test_admin_can_update_mosque_coordinates(self):
-        self.client.login(email="admin.attau@masjidku.id", password="admin123")
+        self.client.login(email="admin.attau@almasajid.my.id", password="admin123")
         r = self.client.post(reverse("accounts:account_settings"), {
             "lat": "-6.07140000", "lng": "105.91500000", "zona_waktu": "Asia/Jakarta",
             "telepon": "0254-123", "whatsapp": "0812", "email": "info@masjid.id",
@@ -125,6 +125,6 @@ class AccountSettingsTestCase(TestCase):
         self.assertEqual(str(self.masjid.lat), "-6.07140000")
 
     def test_bendahara_cannot_open_mosque_settings(self):
-        self.client.login(email="bendahara.attau@masjidku.id", password="admin123")
+        self.client.login(email="bendahara.attau@almasajid.my.id", password="admin123")
         r = self.client.get(reverse("accounts:account_settings"))
         self.assertEqual(r.status_code, 403)

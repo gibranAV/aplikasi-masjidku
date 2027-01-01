@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Notifikasi &middot; {{ active_masjid.nama|default:"Masjid ku" }}{% endblock %}
+{% block title %}Notifikasi &middot; {{ active_masjid.nama|default:"Almasajid" }}{% endblock %}
 {% block content %}
 <div class="mx-auto max-w-2xl">
     <header class="mb-5 flex items-center gap-3">
         <a href="{% url 'dashboard:home' %}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
         <div class="min-w-0 flex-1">
-            <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-champagne-600">Masjid ku</p>
+            <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-champagne-600">Almasajid</p>
             <h1 class="text-2xl font-extrabold tracking-tight text-deep">Notifikasi</h1>
             <p class="truncate text-sm font-medium text-slate-500">{% if unread_count %}{{ unread_count }} belum dibaca{% else %}Semua sudah dibaca{% endif %}</p>
         </div>

@@ -37,7 +37,7 @@ SOURCE_LABEL = {
 
 
 def _fetch_json(url, timeout=40):
-    req = urllib.request.Request(url, headers={"User-Agent": "MasjidKu/1.0", "Accept": "application/json"})
+    req = urllib.request.Request(url, headers={"User-Agent": "almasajid/1.0", "Accept": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return json.loads(resp.read().decode("utf-8"))

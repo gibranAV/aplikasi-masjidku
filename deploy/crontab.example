@@ -1,0 +1,11 @@
+# Salin ke crontab user `almasajid` (crontab -e) setelah aplikasi berjalan.
+# DJANGO_SETTINGS_MODULE wajib, karena manage.py default memakai settings dev.
+
+# Notifikasi waktu sholat + pengingat imam: setiap menit.
+* * * * * cd /srv/almasajid/app && DJANGO_SETTINGS_MODULE=config.settings.prod /srv/almasajid/venv/bin/python manage.py kirim_notif_sholat >> /var/log/almasajid-cron.log 2>&1
+
+# Sinkron harga emas untuk nisab zakat: harian 01:15.
+15 1 * * * cd /srv/almasajid/app && DJANGO_SETTINGS_MODULE=config.settings.prod /srv/almasajid/venv/bin/python manage.py sync_harga_emas --history >> /var/log/almasajid-cron.log 2>&1
+
+# Backup database + media: harian 02:30 (buat folder /srv/almasajid/backup dulu).
+30 2 * * * cd /srv/almasajid/app && pg_dump -Fc almasajid > /srv/almasajid/backup/db-$(date +\%F).dump && tar -czf /srv/almasajid/backup/media-$(date +\%F).tar.gz media/ >> /var/log/almasajid-cron.log 2>&1

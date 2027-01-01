@@ -15,7 +15,7 @@ class DashboardBerandaTestCase(TestCase):
             slug="attau-bah", nama="Masjid At-Taubah Anyar", kota="Serang",
             provinsi="Banten", status="aktif",
         )
-        self.admin = User.objects.create_user("admin.attau@masjidku.id", "admin123", nama="Admin DKM")
+        self.admin = User.objects.create_user("admin.attau@almasajid.my.id", "admin123", nama="Admin DKM")
         Membership.objects.create(user=self.admin, masjid=self.masjid, peran="admin_dkm", status="aktif")
 
         self.imam_harian = OfficerProfile.objects.create(
@@ -52,7 +52,7 @@ class DashboardBerandaTestCase(TestCase):
             khotib=self.khotib, muadzin=self.muadzin,
         )
         self.client = Client()
-        self.client.login(email="admin.attau@masjidku.id", password="admin123")
+        self.client.login(email="admin.attau@almasajid.my.id", password="admin123")
 
     def test_beranda_renders_imam_and_jumat(self):
         r = self.client.get(reverse("dashboard:masjid", args=[self.masjid.slug]))
@@ -196,9 +196,9 @@ class DashboardBerandaTestCase(TestCase):
         self.assertEqual(data["imam"]["status"], "berlangsung")
 
     def test_endpoint_status_menolak_non_anggota(self):
-        outsider = User.objects.create_user("luar@masjidku.id", "admin123", nama="Orang Luar")
+        outsider = User.objects.create_user("luar@almasajid.my.id", "admin123", nama="Orang Luar")
         c = Client()
-        c.login(email="luar@masjidku.id", password="admin123")
+        c.login(email="luar@almasajid.my.id", password="admin123")
         r = c.get(reverse("dashboard:status_jadwal", args=[self.masjid.slug]))
         self.assertEqual(r.status_code, 403)
 

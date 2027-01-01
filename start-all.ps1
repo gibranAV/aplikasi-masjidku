@@ -10,7 +10,7 @@ param(
 )
 
 $Root = $PSScriptRoot
-Write-Host "== Masjid ku : start-all ==" -ForegroundColor Cyan
+Write-Host "== Almasajid : start-all ==" -ForegroundColor Cyan
 
 # --- 1. Django (port 8000) ---
 if (Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue) {

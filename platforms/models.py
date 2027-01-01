@@ -3,7 +3,7 @@ from django.db import models
 
 
 class PlatformSetting(models.Model):
-    nama_aplikasi = models.CharField("Nama Aplikasi", max_length=100, default="Masjid ku")
+    nama_aplikasi = models.CharField("Nama Aplikasi", max_length=100, default="Almasajid")
     kontak_dukungan = models.CharField("Kontak Dukungan", max_length=200, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 

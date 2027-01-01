@@ -16,7 +16,7 @@ class AstronomyAppTests(TestCase):
             lat=-6.12, lng=106.15, kota="Serang",
         )
         self.user = User.objects.create_user(
-            email="uji@masjidku.id", password="x", nama="Uji",
+            email="uji@almasajid.my.id", password="x", nama="Uji",
         )
         Membership.objects.create(user=self.user, masjid=self.masjid, peran="takmir", status="aktif")
         self.client.force_login(self.user)

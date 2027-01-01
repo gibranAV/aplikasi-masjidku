@@ -1,6 +1,6 @@
 {
-  "name": "Masjid ku",
-  "short_name": "Masjid ku",
+  "name": "Almasajid",
+  "short_name": "Almasajid",
   "description": "Aplikasi manajemen masjid (ibadah, keuangan, astronomi, notifikasi)",
   "start_url": "/app/",
   "scope": "/",
