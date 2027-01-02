@@ -1,10 +1,11 @@
-from unittest import mock
+from datetime import datetime
+from unittest import mock, skipUnless
 
 from django.test import TestCase
 from django.urls import reverse
 
 from accounts.models import User
-from astronomy import falak_client
+from astronomy import falak_client, falak_local
 from astronomy.models import AstronomySetting, ObservationSite
 from mosques.models import Masjid, Membership
 
@@ -40,6 +41,39 @@ class AstronomyAppTests(TestCase):
         for versi in (1, 2, 3):
             r = self.client.get(reverse("astronomy:hisab_desain", args=[versi]))
             self.assertEqual(r.status_code, 200)
+
+    @skipUnless(falak_local.available(), "Skyfield/ephemeris tidak tersedia")
+    def test_gerhana_2027_mendekati_nasa(self):
+        # Katalog NASA GSFC mencantumkan waktu TD dengan delta-T 76 detik untuk 2027,
+        # jadi pembanding UTC = TD - 76 detik.
+        kasus = {
+            "2027-02-20": {
+                "awal": ("2027-02-20T21:12:20+00:00", 180),
+                "puncak": ("2027-02-20T23:12:50+00:00", 30),
+                "akhir": ("2027-02-21T01:13:20+00:00", 180),
+            },
+            "2027-07-18": {
+                "awal": ("2027-07-18T15:56:59+00:00", 180),
+                "puncak": ("2027-07-18T16:02:53+00:00", 30),
+                "akhir": ("2027-07-18T16:08:47+00:00", 180),
+            },
+            "2027-08-17": {
+                "awal": ("2027-08-17T05:24:25+00:00", 180),
+                "puncak": ("2027-08-17T07:13:43+00:00", 30),
+                "akhir": ("2027-08-17T09:03:01+00:00", 180),
+            },
+        }
+        hasil = {g["puncak"].date().isoformat(): g for g in falak_local.gerhana_bulan(2027)}
+        self.assertEqual(set(hasil), set(kasus))
+        for tanggal, harapan in kasus.items():
+            gerhana = hasil[tanggal]
+            self.assertEqual(gerhana["jenis"], "penumbral")
+            for field, (iso, toleransi) in harapan.items():
+                selisih = abs((gerhana[field] - datetime.fromisoformat(iso)).total_seconds())
+                self.assertLessEqual(
+                    selisih, toleransi,
+                    f"{tanggal} {field}: selisih {selisih:.0f} detik (maks {toleransi})",
+                )
 
     def test_ijtima_diformat_lengkap(self):
         from astronomy.views import _render_hilal

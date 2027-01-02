@@ -8,6 +8,7 @@ Melengkapi data yang tidak disediakan service falak:
 
 from __future__ import annotations
 
+import math
 import threading
 from datetime import datetime, timezone as _dtz
 from pathlib import Path
@@ -21,10 +22,7 @@ _earth = None
 _sun = None
 _moon = None
 _loaded = False
-
-# Radius sudut (derajat) untuk kontak gerhana (nilai standar)
-PENUMBRA_SEP = 1.46   # penumbra + radius bulan
-UMBRA_SEP = 0.96      # umbra + radius bulan
+_GERHANA_CACHE = {}
 
 
 def _data_path():
@@ -69,49 +67,49 @@ def _sep_from_antisolar(t):
     return 180.0 - np.asarray(elong)
 
 
-def _contact_times(year, threshold):
-    """Waktu (Skyfield) saat separasi antisolar melewati `threshold` (masuk/keluar)."""
-    from skyfield import almanac
-    import numpy as np
+def _shadow_edge(center_tt, target_deg, direction, max_minutes=330):
+    """Waktu saat separasi antisolar melewati target_deg dari dalam bayangan."""
+    def f(tt):
+        return float(_sep_from_antisolar(_ts.tt_jd(float(tt)))) - target_deg
 
-    t0 = _ts.utc(year, 1, 1)
-    t1 = _ts.utc(year + 1, 1, 1)
+    if f(center_tt) >= 0:
+        return None
 
-    def inside(t):
-        return (_sep_from_antisolar(t) <= threshold).astype(int)
-
-    inside.step_days = 0.02
-    times, flags = almanac.find_discrete(t0, t1, inside)
-    # flags: 1 = mulai kontak, 0 = berakhir
-    starts = [t for t, f in zip(times, flags) if f == 1]
-    ends = [t for t, f in zip(times, flags) if f == 0]
-    return starts, ends
+    step = 1.0 / 1440.0
+    inside = float(center_tt)
+    for k in range(1, max_minutes + 1):
+        tt = float(center_tt) + direction * k * step
+        if f(tt) >= 0:
+            lo, hi = inside, tt
+            for _ in range(48):
+                mid = (lo + hi) / 2.0
+                if f(mid) >= 0:
+                    hi = mid
+                else:
+                    lo = mid
+            return _ts.tt_jd((lo + hi) / 2.0)
+        inside = tt
+    return None
 
 
 def gerhana_bulan(year):
     """Daftar gerhana bulan lengkap dengan fase kontak untuk satu tahun."""
     if not _ensure():
         return []
+    if year in _GERHANA_CACHE:
+        return _GERHANA_CACHE[year]
+
     from skyfield import eclipselib
 
     t0 = _ts.utc(year, 1, 1)
     t1 = _ts.utc(year + 1, 1, 1)
     times, codes, details = eclipselib.lunar_eclipses(t0, t1, _eph)
     if len(times) == 0:
+        _GERHANA_CACHE[year] = []
         return []
 
-    # Kontak penumbra & umbra (list Skyfield times)
-    pen_start, pen_end = _contact_times(year, PENUMBRA_SEP)
-    umb_start, umb_end = _contact_times(year, UMBRA_SEP)
-
-    def nearest(cands, target_tt):
-        if not cands:
-            return None
-        best = min(cands, key=lambda t: abs(t.tt - target_tt))
-        return best
-
     hasil = []
-    for ti, code in zip(times, codes):
+    for i, (ti, code) in enumerate(zip(times, codes)):
         eclipse_type = eclipselib.LUNAR_ECLIPSES[int(code)].lower()
         jenis_id = {
             "penumbral": "Gerhana Bulan Penumbra",
@@ -119,17 +117,23 @@ def gerhana_bulan(year):
             "total": "Gerhana Bulan Total",
         }.get(eclipse_type, eclipse_type.capitalize())
 
-        # Cari kontak sekitar puncak (±0.4 hari)
-        window = 0.4
-        cand_ps = [t for t in pen_start if abs(t.tt - ti.tt) < window]
-        cand_pe = [t for t in pen_end if abs(t.tt - ti.tt) < window]
-        cand_us = [t for t in umb_start if abs(t.tt - ti.tt) < window]
-        cand_ue = [t for t in umb_end if abs(t.tt - ti.tt) < window]
+        # Radius sudut aktual pada puncak (radian -> derajat), bukan ambang tetap.
+        bulan_r = float(details["moon_radius_radians"][i])
+        penumbra_r = float(details["penumbra_radius_radians"][i])
+        umbra_r = float(details["umbra_radius_radians"][i])
+        target_penumbra = math.degrees(penumbra_r + bulan_r)
+        target_umbra = math.degrees(umbra_r + bulan_r)
 
-        awal = min(cand_ps, key=lambda t: t.tt) if cand_ps else None
-        akhir = max(cand_pe, key=lambda t: t.tt) if cand_pe else None
-        umulai = min(cand_us, key=lambda t: t.tt) if cand_us else None
-        umakhir = max(cand_ue, key=lambda t: t.tt) if cand_ue else None
+        awal = _shadow_edge(ti.tt, target_penumbra, -1)
+        akhir = _shadow_edge(ti.tt, target_penumbra, +1)
+
+        umulai = umakhir = None
+        if float(details["umbral_magnitude"][i]) > 0:
+            umulai = _shadow_edge(ti.tt, target_umbra, -1)
+            umakhir = _shadow_edge(ti.tt, target_umbra, +1)
+
+        def waktu(t):
+            return t.utc_datetime() if t is not None else None
 
         fase = []
         if awal is not None:
@@ -145,13 +149,15 @@ def gerhana_bulan(year):
         hasil.append({
             "jenis": eclipse_type,
             "jenis_id": jenis_id,
-            "awal": awal.utc_datetime() if awal is not None else None,
-            "umbra_mulai": umulai.utc_datetime() if umulai is not None else None,
+            "awal": waktu(awal),
+            "umbra_mulai": waktu(umulai),
             "puncak": ti.utc_datetime(),
-            "umbra_selesai": umakhir.utc_datetime() if umakhir is not None else None,
-            "akhir": akhir.utc_datetime() if akhir is not None else None,
+            "umbra_selesai": waktu(umakhir),
+            "akhir": waktu(akhir),
             "fase": fase,
         })
+
+    _GERHANA_CACHE[year] = hasil
     return hasil
 
 
