@@ -18,3 +18,28 @@ npm run build:css
 ```
 
 Jika tidak di-rebuild, class baru (mis. `bg-blue-950`) tidak akan muncul di UI.
+
+### Deploy ke VPS (wajib berurutan)
+VPS memakai `config.settings.prod` dengan **manifest static storage**. Dua kesalahan yang pernah terjadi dan tidak boleh terulang:
+
+1. `collectstatic` dijalankan tanpa `DJANGO_SETTINGS_MODULE=config.settings.prod` → memakai settings dev, `staticfiles.json` tidak dibuat, seluruh halaman 500 (`Missing staticfiles manifest entry`).
+2. `collectstatic` dijalankan tetapi service tidak di-restart → manifest lama masih di memori, CSS baru tidak terpakai.
+
+Urutan perintah yang benar setiap deploy:
+
+```bash
+su - almasajid
+cd /srv/almasajid/app
+git pull
+DJANGO_SETTINGS_MODULE=config.settings.prod /srv/almasajid/venv/bin/python manage.py migrate
+DJANGO_SETTINGS_MODULE=config.settings.prod /srv/almasajid/venv/bin/python manage.py collectstatic --noinput
+exit
+systemctl restart almasajid
+```
+
+- Jalankan `migrate` hanya bila ada migrasi baru; `pip install -r requirements.txt` hanya bila dependency berubah.
+- `collectstatic` **wajib** memakai settings prod dan **wajib** diikuti `systemctl restart almasajid`.
+- Setelah deploy aset, minta pengguna hard reload; service worker `almasajid-v5` akan membersihkan cache lama.
+- Cek cepat: `ls -l staticfiles/staticfiles.json` dan
+  `curl -s https://almasajid.my.id/auth/login/ | grep -o 'styles\.[a-f0-9]*\.css'`.
+
