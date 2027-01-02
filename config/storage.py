@@ -14,3 +14,15 @@ class LenientCompressedManifestStorage(CompressedManifestStaticFilesStorage):
             return super().hashed_name(name, content=content, filename=filename)
         except ValueError:
             return name
+
+    def stored_name(self, name):
+        """Jangan bikin seluruh situs 500 bila manifest belum lengkap.
+
+        Bila entri tidak ditemukan (mis. collectstatic belum jalan setelah
+        deploy), kembalikan nama asli agar aset tetap dilayani dari
+        /static/<nama> oleh Nginx/WhiteNoise.
+        """
+        try:
+            return super().stored_name(name)
+        except ValueError:
+            return name
