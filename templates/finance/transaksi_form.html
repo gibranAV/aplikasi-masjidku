@@ -1,39 +1,233 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="mx-auto max-w-2xl">
+<div class="mx-auto max-w-xl pb-36 md:pb-6">
     <header class="mb-4 flex items-center gap-3">
-        <a href="{% url urls.transaksi_list %}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+        <a href="{% url urls.transaksi_list %}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm ring-1 ring-slate-900/5" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
         <div class="min-w-0 flex-1">
-            <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-champagne-600">Almasajid &middot; Keuangan</p>
-            <h1 class="text-lg font-extrabold leading-tight tracking-tight text-deep">{{ action }} Transaksi</h1>
+            <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-champagne-600">Almasajid &middot; {{ scope_label }}</p>
+            <h1 class="text-xl font-extrabold leading-tight tracking-tight text-deep">{{ action }} Transaksi</h1>
         </div>
+        <span class="rounded-full bg-white px-3 py-1.5 text-[10px] font-extrabold text-deep shadow-sm ring-1 ring-slate-900/5">{{ scope_title }}</span>
     </header>
 
-    <form method="post" enctype="multipart/form-data" class="space-y-3" novalidate>
+    <form method="post" enctype="multipart/form-data" class="tf-form" id="txForm">
         {% csrf_token %}
-        {{ form.non_field_errors }}
+        {% if form.non_field_errors %}
+        <div class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-800">{{ form.non_field_errors }}</div>
+        {% endif %}
 
-        <section class="rounded-[24px] bg-white p-4 shadow-sm">
-            <h2 class="mb-3 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-receipt text-champagne-500"></i> Detail Transaksi</h2>
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {% include "partials/form_segmented.html" with field=form.jenis label="Jenis" cols=2 wrapper_class="sm:col-span-2" %}
-                {% include "partials/form_rupiah.html" with field=form.nominal label="Nominal" %}
-                {% include "partials/form_field.html" with field=form.tanggal label="Tanggal" %}
-                {% include "partials/form_field.html" with field=form.kategori label="Kategori Dana" %}
-                {% include "partials/form_field.html" with field=form.metode label="Metode" %}
-                {% include "partials/form_field.html" with field=form.unit label="Unit (opsional)" %}
-                {% include "partials/form_field.html" with field=form.keterangan label="Keterangan" wrapper_class="sm:col-span-2" %}
-                {% include "partials/form_field.html" with field=form.referensi label="Nomor Referensi (opsional)" wrapper_class="sm:col-span-2" %}
+        <div class="tf-summary" id="txSummary">
+            <div class="min-w-0">
+                <div class="tf-summary-k" id="txSummaryLabel">Pemasukan</div>
+                <div class="tf-summary-v truncate" id="txSummaryValue">Rp 0</div>
+            </div>
+            <span class="tf-summary-i"><i class="fa-solid fa-arrow-down" id="txSummaryIcon"></i></span>
+        </div>
+
+        <section class="tf-card">
+            <h2 class="tf-sec-title"><i class="fa-solid fa-right-left"></i> Jenis Transaksi</h2>
+            <div class="tf-type">
+                {% for value, text in form.jenis.field.choices %}
+                {% if value %}
+                <label>
+                    <input type="radio" name="jenis" value="{{ value }}" {% if form.jenis.value|stringformat:"s" == value|stringformat:"s" or not form.jenis.value and forloop.first %}checked{% endif %}>
+                    <span class="tf-type-card">
+                        <span class="tf-type-ic"><i class="fa-solid {% if value == 'masuk' %}fa-arrow-down{% else %}fa-arrow-up{% endif %}"></i></span>
+                        <span class="tf-type-text">
+                            <span class="tf-type-name">{{ text }}</span>
+                            <span class="tf-type-sub">{% if value == 'masuk' %}Dana diterima{% else %}Dana dikeluarkan{% endif %}</span>
+                        </span>
+                    </span>
+                </label>
+                {% endif %}
+                {% endfor %}
+            </div>
+            {{ form.jenis.errors }}
+        </section>
+
+        <section class="tf-card">
+            <h2 class="tf-sec-title"><i class="fa-solid fa-money-bill-wave"></i> Nominal</h2>
+            <label class="tf-label" for="nominalDisplay">Jumlah <span class="req">*</span></label>
+            <div class="tf-amount-wrap">
+                <span class="tf-amount-prefix">Rp</span>
+                <input type="hidden" name="nominal" id="id_nominal" value="{{ form.nominal.value|default_if_none:'' }}">
+                <input type="text" id="nominalDisplay" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Nominal rupiah" required>
+            </div>
+            <div class="tf-chips" aria-label="Nominal cepat">
+                <button type="button" class="tf-chip" data-amount="50000">50 rb</button>
+                <button type="button" class="tf-chip" data-amount="100000">100 rb</button>
+                <button type="button" class="tf-chip" data-amount="250000">250 rb</button>
+                <button type="button" class="tf-chip" data-amount="500000">500 rb</button>
+                <button type="button" class="tf-chip" data-amount="1000000">1 jt</button>
+            </div>
+            {{ form.nominal.errors }}
+        </section>
+
+        <section class="tf-card">
+            <h2 class="tf-sec-title"><i class="fa-solid fa-receipt"></i> Detail Transaksi</h2>
+            <div class="tf-grid">
+                <div>
+                    <label class="tf-label" for="{{ form.kategori.id_for_label }}">Kategori Dana <span class="req">*</span></label>
+                    {{ form.kategori }}
+                    {{ form.kategori.errors }}
+                </div>
+                <div>
+                    <label class="tf-label" for="{{ form.tanggal.id_for_label }}">Tanggal <span class="req">*</span></label>
+                    {{ form.tanggal }}
+                    {{ form.tanggal.errors }}
+                </div>
+                <div class="tf-span-2">
+                    <span class="tf-label">Metode Pembayaran</span>
+                    <div class="tf-pay">
+                        {% for value, text in form.metode.field.choices %}
+                        <label>
+                            <input type="radio" name="metode" value="{{ value }}" {% if form.metode.value|stringformat:"s" == value|stringformat:"s" or not form.metode.value and value == 'tunai' %}checked{% endif %}>
+                            <span class="tf-pay-pill">
+                                <i class="fa-solid {% if value == 'tunai' %}fa-money-bill-wave{% elif value == 'transfer' %}fa-building-columns{% else %}fa-qrcode{% endif %}"></i>
+                                {{ text }}
+                            </span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    {{ form.metode.errors }}
+                </div>
+                <div class="tf-span-2">
+                    <label class="tf-label" for="{{ form.unit.id_for_label }}">Unit / Bidang <span class="tf-optional">opsional</span></label>
+                    {{ form.unit }}
+                    {{ form.unit.errors }}
+                </div>
             </div>
         </section>
 
-        <section class="rounded-[24px] bg-white p-4 shadow-sm">
-            <h2 class="mb-3 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-paperclip text-champagne-500"></i> Lampiran Bukti</h2>
-            {% include "partials/form_field.html" with field=form.bukti label="Bukti (Foto/PDF, maks. 5 MB)" %}
+        <section class="tf-card">
+            <h2 class="tf-sec-title"><i class="fa-solid fa-pen-to-square"></i> Catatan</h2>
+            <div class="tf-grid">
+                <div class="tf-span-2">
+                    <label class="tf-label" for="{{ form.keterangan.id_for_label }}">Keterangan <span class="tf-optional">opsional</span></label>
+                    {{ form.keterangan }}
+                    {{ form.keterangan.errors }}
+                </div>
+                <div class="tf-span-2">
+                    <label class="tf-label" for="{{ form.referensi.id_for_label }}">Nomor Referensi <span class="tf-optional">opsional</span></label>
+                    {{ form.referensi }}
+                    {{ form.referensi.errors }}
+                </div>
+            </div>
         </section>
 
-        <button type="submit" class="w-full rounded-2xl bg-deep py-3.5 text-sm font-extrabold text-cream-100"><i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Transaksi</button>
-        <a href="{% url urls.transaksi_list %}" class="block w-full rounded-2xl bg-white py-3.5 text-center text-sm font-extrabold text-deep shadow-sm">Batal</a>
+        <section class="tf-card">
+            <h2 class="tf-sec-title"><i class="fa-solid fa-paperclip"></i> Bukti Transaksi</h2>
+            <label class="tf-upload" for="{{ form.bukti.id_for_label }}" id="uploadBox">
+                {{ form.bukti }}
+                <span class="tf-upload-ic"><i class="fa-solid fa-cloud-arrow-up"></i></span>
+                <span class="tf-upload-title">Ketuk untuk kamera atau galeri</span>
+                <span class="tf-upload-sub">Foto atau PDF, maksimal 5 MB</span>
+            </label>
+            <div class="tf-file" id="filePreview"><i class="fa-solid fa-paperclip"></i><span id="fileName" class="truncate"></span></div>
+            {% if form.instance.bukti %}
+            <p class="tf-help">Lampiran tersimpan: <a href="{{ form.instance.bukti.url }}" target="_blank" rel="noopener" class="font-bold text-emerald-800 underline">lihat bukti</a>. Biarkan kosong untuk mempertahankan.</p>
+            {% endif %}
+            {{ form.bukti.errors }}
+        </section>
+
+        <div class="tf-actions">
+            <a href="{% url urls.transaksi_list %}" class="tf-btn tf-btn-ghost">Batal</a>
+            <button type="submit" class="tf-btn tf-btn-primary"><i class="fa-solid fa-check"></i> Simpan Transaksi</button>
+        </div>
     </form>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const form = document.getElementById('txForm');
+    if (!form) return;
+
+    const hidden = document.getElementById('id_nominal');
+    const display = document.getElementById('nominalDisplay');
+    const summary = document.getElementById('txSummary');
+    const summaryLabel = document.getElementById('txSummaryLabel');
+    const summaryValue = document.getElementById('txSummaryValue');
+    const summaryIcon = document.getElementById('txSummaryIcon');
+    const upload = form.querySelector('input[type="file"]');
+    const filePreview = document.getElementById('filePreview');
+    const fileName = document.getElementById('fileName');
+
+    if (!hidden || !display) return;
+
+    const nf = new Intl.NumberFormat('id-ID');
+    let dirty = false;
+
+    const digits = (s) => String(s || '').replace(/\D/g, '');
+    const format = (d) => (d ? nf.format(Number(d)) : '');
+
+    function currentJenis() {
+        const el = form.querySelector('input[name="jenis"]:checked');
+        return el ? el.value : 'masuk';
+    }
+
+    function updateSummary() {
+        const keluar = currentJenis() === 'keluar';
+        const amount = digits(display.value);
+        summary.classList.toggle('is-keluar', keluar);
+        summaryLabel.textContent = keluar ? 'Pengeluaran' : 'Pemasukan';
+        summaryValue.textContent = 'Rp ' + (amount ? nf.format(Number(amount)) : '0');
+        summaryIcon.className = 'fa-solid ' + (keluar ? 'fa-arrow-up' : 'fa-arrow-down');
+    }
+
+    // Nilai awal dari server (bisa berupa Decimal "150000.00").
+    const initialRaw = String(hidden.value || '').trim();
+    const initialInt = initialRaw.split('.')[0];
+    display.value = format(digits(initialInt));
+
+    display.addEventListener('input', function () {
+        dirty = true;
+        const d = digits(this.value);
+        this.value = format(d);
+        hidden.value = d;
+        updateSummary();
+    });
+
+    form.querySelectorAll('.tf-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+            const d = digits(chip.dataset.amount);
+            display.value = format(d);
+            hidden.value = d;
+            dirty = true;
+            updateSummary();
+            display.focus();
+        });
+    });
+
+    form.querySelectorAll('input[name="jenis"]').forEach(function (radio) {
+        radio.addEventListener('change', updateSummary);
+    });
+
+    form.addEventListener('submit', function (event) {
+        const d = digits(display.value);
+        if (!d || Number(d) <= 0) {
+            event.preventDefault();
+            display.focus();
+            summaryValue.textContent = 'Rp 0';
+            return;
+        }
+        if (dirty) hidden.value = d;
+    });
+
+    if (upload) {
+        upload.addEventListener('change', function () {
+            const f = upload.files && upload.files[0];
+            if (f) {
+                fileName.textContent = f.name + ' · ' + Math.round(f.size / 1024) + ' KB';
+                filePreview.classList.add('show');
+            } else {
+                filePreview.classList.remove('show');
+            }
+        });
+    }
+
+    updateSummary();
+})();
+</script>
 {% endblock %}

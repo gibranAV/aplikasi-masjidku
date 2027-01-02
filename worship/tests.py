@@ -952,7 +952,7 @@ class KalkulatorTestCase(TestCase):
         r = self.client.get(reverse("worship:kalkulator"))
         self.assertEqual(r.status_code, 200)
         h = r.content.decode()
-        self.assertIn("Sumber nisab", h)
+        self.assertIn("Dasar nisab", h)
         self.assertIn("rata-rata emas 3 bulan", h)
         self.assertIn("kl-src", h)
         self.assertIn("kl-spark", h)

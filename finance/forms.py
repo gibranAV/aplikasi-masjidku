@@ -51,6 +51,10 @@ class TransactionForm(forms.ModelForm):
         widgets = {
             "tanggal": forms.DateInput(attrs={"type": "date"}),
             "keterangan": forms.Textarea(attrs={"rows": 2}),
+            "nominal": forms.TextInput(
+                attrs={"inputmode": "decimal", "autocomplete": "off", "placeholder": "0"}
+            ),
+            "bukti": forms.ClearableFileInput(attrs={"accept": "image/*,application/pdf"}),
         }
 
     def __init__(self, *args, masjid=None, scope="masjid", **kwargs):
@@ -66,6 +70,10 @@ class TransactionForm(forms.ModelForm):
         self.fields["bukti"].required = False
         self.fields["referensi"].required = False
         self.fields["keterangan"].required = False
+        # Buang opsi kosong "---------" pada jenis; cukup Masuk/Keluar.
+        self.fields["jenis"].choices = [(v, t) for v, t in self.fields["jenis"].choices if v]
+        if not self.instance.pk and not self.is_bound:
+            self.initial.setdefault("tanggal", date.today())
 
     def clean_bukti(self):
         f = self.cleaned_data.get("bukti")

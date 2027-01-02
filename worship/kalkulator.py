@@ -165,15 +165,15 @@ def hitung_zakat(jenis, data, nisab):
 def hitung_waris(harta, hak, counts):
     """Eksekusi faraidh ringkas untuk simulasi faraidh.
 
-    harta: total tarikah; hak: list 4 potongan; counts: dict jumlah ahli waris.
+    harta: total tirkah; hak: list 4 potongan; counts: dict jumlah ahli waris.
     Return dict: base, rows[{key,label,share,amount,note,status}], aul, sisa, errors.
     """
     errors = []
     if harta <= 0:
-        errors.append("Tarikah wajib diisi dan harus lebih dari 0.")
+        errors.append("Tirkah wajib diisi dan harus lebih dari 0.")
     wasiat = hak[3] if len(hak) > 3 else 0
     if harta > 0 and wasiat > harta / 3:
-        errors.append("Wasiat tidak boleh lebih dari 1/3 tarikah.")
+        errors.append("Wasiat tidak boleh lebih dari 1/3 tirkah.")
     base = harta - sum(hak)
     if harta > 0 and not errors and base <= 0:
         errors.append("Harta Irst ≤ 0. Perhitungan tidak dapat dilanjutkan.")
