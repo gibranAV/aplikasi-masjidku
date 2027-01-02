@@ -1,10 +1,7 @@
-const CACHE_NAME = 'almasajid-v4';
+const CACHE_NAME = 'almasajid-v5';
 const OFFLINE_URL = '/offline/';
 const PRECACHE = [
   '/offline/',
-  '/static/css/styles.css',
-  '/static/js/app.js',
-  '/static/vendor/fontawesome/css/all.min.css',
   '/manifest.json',
 ];
 
