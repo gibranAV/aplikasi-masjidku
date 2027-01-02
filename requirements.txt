@@ -13,3 +13,4 @@ pywebpush>=2.4
 django-environ>=0.11; python_version >= "3.11"
 gunicorn>=22.0; sys_platform != "win32"
 psycopg[binary]>=3.2
+skyfield>=1.49
