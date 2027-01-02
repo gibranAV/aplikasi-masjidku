@@ -1,0 +1,92 @@
+<style>
+.hv1{position:relative;overflow:hidden;border-radius:28px;padding:20px;color:#F3E7C4;background:radial-gradient(130% 140% at 100% 0,#0d5a45 0%,#063a2d 45%,#031f18 100%);box-shadow:0 30px 60px -36px rgba(3,31,24,.85)}
+.hv1:before{content:"";position:absolute;inset:0;background:radial-gradient(320px 180px at 100% 0,rgba(212,175,55,.22),transparent 72%);pointer-events:none}
+.hv1:after{content:"";position:absolute;left:20px;right:20px;top:0;height:2px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.9),transparent)}
+.hv1 *{position:relative;z-index:1}
+.hv1-top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px}
+.hv1-kicker{font-size:9px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#9fd3bd}
+.hv1-date{margin-top:4px;font-size:18px;font-weight:800;letter-spacing:-.01em;color:#fff;line-height:1.2}
+.hv1-sub{margin-top:3px;font-size:10.5px;font-weight:600;color:#a9c9bd}
+.hv1-badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-size:10px;font-weight:800;background:rgba(47,143,107,.24);color:#a7f3cf;border:1px solid rgba(167,243,207,.35);white-space:nowrap}
+.hv1-chart{position:relative;margin-top:16px;border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.14);background:linear-gradient(180deg,#0b3550 0%,#0a2a3d 46%,#071a24 100%);aspect-ratio:16/7;min-height:180px}
+.hv1-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:100% 25%,12.5% 100%}
+.hv1-horizon{position:absolute;left:0;right:0;bottom:26%;height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.85),transparent)}
+.hv1-ground{position:absolute;left:0;right:0;bottom:0;height:26%;background:linear-gradient(180deg,rgba(3,20,16,.2),rgba(3,20,16,.85))}
+.hv1-sun{position:absolute;right:20%;bottom:26%;width:16px;height:16px;border-radius:999px;background:radial-gradient(circle,#FFD98A,#F59E0B 65%,rgba(245,158,11,0));box-shadow:0 0 26px rgba(245,158,11,.75);transform:translateY(-50%)}
+.hv1-moon{position:absolute;left:34%;bottom:calc(26% + 26px);color:#F3E7C4;font-size:26px;filter:drop-shadow(0 0 12px rgba(243,231,196,.45));transform:rotate(-24deg)}
+.hv1-alt{position:absolute;left:34%;bottom:calc(26% + 26px);width:1px;height:46px;background:linear-gradient(180deg,rgba(243,231,196,.75),transparent)}
+.hv1-chart-label{position:absolute;left:12px;font-size:8.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#8fb3a7}
+.hv1-chart-label.top{top:10px}
+.hv1-chart-label.hz{bottom:calc(26% - 14px);left:12px;color:#c9b271}
+.hv1-chart-tag{position:absolute;right:10px;top:10px;border-radius:999px;padding:4px 9px;font-size:8.5px;font-weight:800;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);color:#d7e7df}
+.hv1-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+@media(min-width:640px){.hv1-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.hv1-stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:10px 12px}
+.hv1-stat span{display:block;font-size:8px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#8fb3a7}
+.hv1-stat b{display:block;margin-top:3px;font-size:15px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.hv1-crit{margin-top:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:12px 14px}
+.hv1-crit-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10px;font-weight:700;color:#cfe3d9}
+.hv1-crit-row + .hv1-crit-row{margin-top:9px}
+.hv1-bar{height:5px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:5px}
+.hv1-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#D4AF37,#F3E7C4)}
+.hv1-ok{color:#a7f3cf;font-size:10px;font-weight:800;white-space:nowrap}
+.hv1-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;border-top:1px solid rgba(255,255,255,.1);padding-top:11px}
+.hv1-ijtima{font-size:10px;font-weight:600;color:#a9c9bd}
+.hv1-ijtima b{display:block;margin-top:2px;font-size:12px;font-weight:800;color:#F3E7C4}
+.hv1-mini{display:flex;flex-wrap:wrap;gap:6px}
+.hv1-pill{border-radius:999px;padding:4px 9px;font-size:8.5px;font-weight:800;background:rgba(212,175,55,.14);border:1px solid rgba(212,175,55,.32);color:#f0dfae;white-space:nowrap}
+</style>
+
+<article class="hv1">
+    <div class="hv1-top">
+        <div class="min-w-0">
+            <p class="hv1-kicker">Visibilitas Hilal &middot; Neo MABIMS</p>
+            <h2 class="hv1-date">{{ demo.hari }}, {{ demo.tanggal }}</h2>
+            <p class="hv1-sub">{{ demo.hijri }} &middot; {{ demo.site }}, {{ demo.provinsi }}</p>
+        </div>
+        <span class="hv1-badge"><i class="fa-solid fa-circle-check"></i>{{ demo.status }}</span>
+    </div>
+
+    <div class="hv1-chart" role="img" aria-label="Ilustrasi diagram visibilitas hilal">
+        <div class="hv1-grid"></div>
+        <div class="hv1-ground"></div>
+        <div class="hv1-horizon"></div>
+        <div class="hv1-sun"></div>
+        <div class="hv1-alt"></div>
+        <i class="fa-solid fa-moon hv1-moon"></i>
+        <span class="hv1-chart-label top">Bulan &middot; altitude {{ demo.tinggi_txt }}</span>
+        <span class="hv1-chart-label hz">Ufuk &middot; maghrib {{ demo.sunset }}</span>
+        <span class="hv1-chart-tag">Diagram visibilitas</span>
+    </div>
+
+    <div class="hv1-stats">
+        <div class="hv1-stat"><span>Tinggi hakiki</span><b>{{ demo.tinggi_txt }}</b></div>
+        <div class="hv1-stat"><span>Elongasi</span><b>{{ demo.elongasi_txt }}</b></div>
+        <div class="hv1-stat"><span>Umur bulan</span><b>{{ demo.umur_txt }}</b></div>
+        <div class="hv1-stat"><span>Iluminasi</span><b>{{ demo.iluminasi_txt }}</b></div>
+    </div>
+
+    <div class="hv1-crit">
+        <div>
+            <div class="hv1-crit-row"><span>Tinggi hilal &ge; 3&deg;</span><span class="hv1-ok">{{ demo.tinggi_txt }} &check;</span></div>
+            <div class="hv1-bar"><i style="width:{{ demo.bar_tinggi }}%"></i></div>
+        </div>
+        <div>
+            <div class="hv1-crit-row"><span>Elongasi &ge; 6,4&deg;</span><span class="hv1-ok">{{ demo.elongasi_txt }} &check;</span></div>
+            <div class="hv1-bar"><i style="width:{{ demo.bar_elongasi }}%"></i></div>
+        </div>
+        <div>
+            <div class="hv1-crit-row"><span>Umur bulan &ge; 8 jam</span><span class="hv1-ok">{{ demo.umur_txt }} &check;</span></div>
+            <div class="hv1-bar"><i style="width:{{ demo.bar_umur }}%"></i></div>
+        </div>
+    </div>
+
+    <div class="hv1-foot">
+        <p class="hv1-ijtima">Ijtima' (konjungsi)<b>{{ demo.ijtima_tanggal }} &middot; {{ demo.ijtima_jam }} {{ demo.ijtima_zona }}</b></p>
+        <div class="hv1-mini">
+            <span class="hv1-pill">Lag {{ demo.lag }}</span>
+            <span class="hv1-pill">Az. bulan {{ demo.az_bulan }}</span>
+            <span class="hv1-pill">Terbenam {{ demo.moonset }}</span>
+        </div>
+    </div>
+</article>

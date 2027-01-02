@@ -28,6 +28,17 @@
     </section>
 
     <section class="mt-3 rounded-[24px] bg-white p-4">
+        <h2 class="mb-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Sumber Data</h2>
+        <ul class="space-y-2.5 text-xs leading-relaxed text-slate-600">
+            <li><b class="text-deep">Jadwal sholat, arah kiblat, kalender Hijriah, hilal, gerhana:</b> perhitungan astronomis menggunakan Skyfield dengan ephemeris DE440s serta kriteria Neo MABIMS. Hasil hisab bukan hasil rukyat.</li>
+            <li><b class="text-deep">Harga emas (nisab zakat):</b> Logam Mulia API open-source dari iamutaki/logam-mulia-api, sumber Aneka Logam.</li>
+            <li><b class="text-deep">Peta lokasi:</b> OpenFreeMap (peta vektor) dan Esri World Imagery (satelit); atribusi tetap tercantum di dalam peta.</li>
+            <li><b class="text-deep">Ikon:</b> Font Awesome.</li>
+        </ul>
+        <p class="mt-3 text-[10px] font-medium text-slate-400">Label sumber tidak ditampilkan di setiap halaman; rinciannya cukup pada halaman Tentang ini.</p>
+    </section>
+
+    <section class="mt-3 rounded-[24px] bg-white p-4">
         <h2 class="mb-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Pintasan</h2>
         <div class="grid grid-cols-2 gap-2">
             <a href="{% url 'mosques_public:index' %}" class="flex items-center justify-center gap-2 rounded-xl bg-sage-50 px-3 py-3 text-xs font-bold text-deep"><i class="fa-solid fa-globe"></i> Portal Jamaah</a>

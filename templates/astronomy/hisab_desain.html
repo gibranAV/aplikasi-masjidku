@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Pratinjau Desain Hilal &middot; {{ masjid.nama }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-5xl">
+    <header class="mb-4 flex items-center gap-3">
+        <a href="{% url 'astronomy:hisab' %}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-deep shadow-sm" aria-label="Kembali"><i class="fa-solid fa-arrow-left text-sm"></i></a>
+        <div class="min-w-0 flex-1">
+            <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-champagne-600">Almasajid &middot; Astronomi</p>
+            <h1 class="text-xl font-extrabold leading-tight tracking-tight text-deep">Pratinjau Desain Diagram Hilal</h1>
+        </div>
+    </header>
+
+    <div class="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <a href="{% url 'astronomy:hisab_desain' 1 %}" class="flex items-center gap-3 rounded-2xl border p-3 transition {% if versi == 1 %}border-emerald-800 bg-white shadow-sm{% else %}border-slate-200 bg-white/60 hover:border-slate-300{% endif %}">
+            <span class="grid h-9 w-9 place-items-center rounded-xl bg-deep text-[11px] font-extrabold text-cream-100">01</span>
+            <span class="min-w-0">
+                <span class="block text-[12px] font-extrabold text-deep">Observatory</span>
+                <span class="block truncate text-[10px] font-semibold text-slate-500">Gelap, imersif, kontras tinggi</span>
+            </span>
+        </a>
+        <a href="{% url 'astronomy:hisab_desain' 2 %}" class="flex items-center gap-3 rounded-2xl border p-3 transition {% if versi == 2 %}border-emerald-800 bg-white shadow-sm{% else %}border-slate-200 bg-white/60 hover:border-slate-300{% endif %}">
+            <span class="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-[11px] font-extrabold text-emerald-900">02</span>
+            <span class="min-w-0">
+                <span class="block text-[12px] font-extrabold text-deep">Scientific</span>
+                <span class="block truncate text-[10px] font-semibold text-slate-500">Terang, dua kolom, rapi</span>
+            </span>
+        </a>
+        <a href="{% url 'astronomy:hisab_desain' 3 %}" class="flex items-center gap-3 rounded-2xl border p-3 transition {% if versi == 3 %}border-emerald-800 bg-white shadow-sm{% else %}border-slate-200 bg-white/60 hover:border-slate-300{% endif %}">
+            <span class="grid h-9 w-9 place-items-center rounded-xl bg-[#f4ecd8] text-[11px] font-extrabold text-[#7a5b12]">03</span>
+            <span class="min-w-0">
+                <span class="block text-[12px] font-extrabold text-deep">Editorial</span>
+                <span class="block truncate text-[10px] font-semibold text-slate-500">Tipografi besar, data-first</span>
+            </span>
+        </a>
+    </div>
+
+    {% if versi == 1 %}
+        {% include "astronomy/desain/hilal_v1.html" with demo=demo %}
+    {% elif versi == 2 %}
+        {% include "astronomy/desain/hilal_v2.html" with v=demo %}
+    {% else %}
+        {% include "astronomy/desain/hilal_v3.html" with demo=demo %}
+    {% endif %}
+
+    <p class="mt-3 text-center text-[10px] font-medium text-slate-400">Data pada pratinjau ini adalah contoh. Setelah Anda memilih, desain akan dipasang pada halaman Hisab Hilal dengan data perhitungan sebenarnya.</p>
+</div>
+{% endblock %}

@@ -1,9 +1,9 @@
 ﻿from datetime import date as _date, datetime, timedelta, timezone as _dtz
 
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import render
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import formats, timezone
 
 from accounts.decorators import tenant_required
 from worship import services
@@ -390,6 +390,15 @@ def hisab(request):
                     f"&tanggal={tanggal_rukyat}"
                 )
 
+    hilal_card = None
+    if hasil:
+        hijri_rukyat = hijri
+        try:
+            hijri_rukyat = services.hijri_date(_date.fromisoformat(tanggal_rukyat), masjid)
+        except (ValueError, TypeError):
+            pass
+        hilal_card = _hilal_card(hasil, (hijri_rukyat or {}).get("teks"), _zona_label(tz))
+
     return render(request, "astronomy/hisab.html", {
         "masjid": masjid,
         "hijri_months": hijri_months,
@@ -399,6 +408,8 @@ def hisab(request):
         "hijri": hijri,
         "diproses": diproses,
         "hisab": hasil,
+        "hilal_card": hilal_card,
+        "zona": _zona_label(tz),
         "falak_aktif": falak.is_configured(),
         "lokal_aktif": falak_local.available(),
     })
@@ -412,6 +423,39 @@ def _fmt_jam(iso):
         return datetime.fromisoformat(iso).strftime("%H:%M")
     except (ValueError, TypeError):
         return iso
+
+
+def _parse_iso(value):
+    """Ubah string ISO menjadi datetime; kembalikan None bila tidak valid."""
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except (ValueError, TypeError):
+        return None
+
+
+def _zona_label(tz_offset):
+    """7 -> WIB, 8 -> WITA, 9 -> WIT."""
+    try:
+        jam = int(round(float(tz_offset)))
+    except (TypeError, ValueError):
+        return "WIB"
+    return {7: "WIB", 8: "WITA", 9: "WIT"}.get(jam, f"UTC+{jam}")
+
+
+def _first(*values):
+    for nilai in values:
+        if nilai not in (None, ""):
+            return nilai
+    return None
+
+
+def _as_float(value):
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
 
 
 @tenant_required
@@ -452,7 +496,7 @@ def hilal_chart(request):
         azimuth_bulan=(res.get("posisi_bulan", {}) or {}).get("azimuth_deg", 0),
         azimuth_matahari=(res.get("posisi_matahari", {}) or {}).get("azimuth_deg", 0),
         umur_jam=data["umur_jam"],
-        iluminasi=None,
+        iluminasi=data.get("iluminasi"),
         terlihat=bool(data["visible"]),
         lokasi=f"{site.nama}" + (f", {site.provinsi}" if site.provinsi else ""),
         tanggal=tanggal_rukyat,
@@ -462,7 +506,114 @@ def hilal_chart(request):
     )
     resp = HttpResponse(png, content_type="image/png")
     resp["Content-Disposition"] = f'inline; filename="visibilitas-hilal-{tanggal_rukyat}.png"'
+    resp["Cache-Control"] = "no-store"
     return resp
+
+
+@tenant_required
+def hisab_desain(request, versi):
+    """Pratinjau 3 alternatif desain kartu visibilitas hilal (data contoh)."""
+    if versi not in (1, 2, 3):
+        raise Http404("Desain tidak tersedia")
+    demo = {
+        "hari": "Kamis",
+        "tanggal": "7 Januari 2027",
+        "tanggal_label": "Kamis, 7 Januari 2027",
+        "hijri": "29 Jumadil Akhir 1448 H",
+        "site": "Pantai Anyar",
+        "provinsi": "Banten",
+        "sunset": "18:16",
+        "moonset": "18:58",
+        "lag": "42 menit",
+        "lag_txt": "42 menit",
+        "tinggi_txt": "4,28°",
+        "elongasi_txt": "7,35°",
+        "umur_txt": "20,5 jam",
+        "iluminasi_txt": "1,8%",
+        "az_bulan": "248,6°",
+        "az_matahari": "245,1°",
+        "az_bulan_txt": "248,6°",
+        "az_matahari_txt": "245,1°",
+        "ijtima_tanggal": "Kamis, 7 Januari 2027",
+        "ijtima_jam": "04:30",
+        "ijtima_zona": "WIB",
+        "ijtima_utc": "6 Jan 2027 · 21:30 UTC",
+        "status": "Berpotensi terlihat",
+        "visible": True,
+        "tinggi_ok": True,
+        "elong_ok": True,
+        "ijtima_ok": True,
+        "bar_tinggi": 71,
+        "bar_elongasi": 61,
+        "bar_umur": 85,
+        "bar_alt": 71,
+        "bar_elong": 61,
+        "keterangan": "Seluruh ambang kriteria Neo MABIMS terpenuhi pada malam ini.",
+        "chart_url": "",
+    }
+    return render(request, "astronomy/hisab_desain.html", {
+        "masjid": request.masjid,
+        "versi": versi,
+        "demo": demo,
+    })
+
+
+def _fmt_deg(value):
+    return f"{value:.2f}".replace(".", ",") + "°" if value is not None else "-"
+
+
+def _fmt_deg1(value):
+    return f"{value:.1f}".replace(".", ",") + "°" if value is not None else "-"
+
+
+def _fmt_persen(value):
+    return f"{value:.1f}".replace(".", ",") + "%" if value is not None else ""
+
+
+def _fmt_umur(value):
+    return f"{value:.1f}".replace(".", ",") + " jam" if value is not None else "-"
+
+
+def _hilal_card(h, hijri_teks, zona):
+    """Bentuk data siap tampil untuk kartu visibilitas desain Scientific."""
+    site = h.get("site")
+    tgl = h.get("tanggal_dt")
+    ij = h.get("ijtima")
+    ij_utc = h.get("ijtima_utc")
+    if ij and timezone.is_aware(ij):
+        ij = timezone.localtime(ij)
+    if ij_utc:
+        ij_utc = ij_utc.astimezone(_dtz.utc)
+    return {
+        "tanggal_label": formats.date_format(tgl, "l, j F Y") if tgl else (h.get("tanggal") or "-"),
+        "hijri": hijri_teks or "",
+        "site": getattr(site, "nama", "") or "",
+        "provinsi": getattr(site, "provinsi", "") or "",
+        "sunset": h.get("sunset") or "-",
+        "moonset": h.get("moonset") or "",
+        "status": "Berpotensi terlihat" if h.get("visible") else "Tidak terlihat",
+        "visible": bool(h.get("visible")),
+        "tinggi_txt": _fmt_deg(h.get("tinggi")),
+        "elongasi_txt": _fmt_deg(h.get("elongasi")),
+        "umur_txt": _fmt_umur(h.get("umur_jam")),
+        "iluminasi_txt": _fmt_persen(h.get("iluminasi")),
+        "az_bulan_txt": _fmt_deg1(h.get("az_bulan")),
+        "az_matahari_txt": _fmt_deg1(h.get("az_matahari")),
+        "lag_txt": f"{h['lag_menit']} menit" if h.get("lag_menit") is not None else "",
+        "ijtima_tanggal": formats.date_format(ij, "l, j F Y") if ij else "",
+        "ijtima_jam": ij.strftime("%H:%M") if ij else "",
+        "ijtima_zona": zona,
+        "ijtima_utc": (
+            formats.date_format(ij_utc, "j M Y") + " \u00b7 " + ij_utc.strftime("%H:%M") + " UTC"
+        ) if ij_utc else "",
+        "tinggi_ok": bool(h.get("tinggi_ok")),
+        "elong_ok": bool(h.get("elong_ok")),
+        "ijtima_ok": bool(h.get("ijtima_ok")),
+        "bar_alt": h.get("bar_alt") or 0,
+        "bar_elong": h.get("bar_elong") or 0,
+        "keterangan": h.get("keterangan") or "",
+        "chart_url": h.get("chart_url") or "",
+    }
 
 
 def _render_hilal(res, site, hijri):
@@ -472,13 +623,60 @@ def _render_hilal(res, site, hijri):
     elong = res.get("elongasi", {})
     alt = float(bulan.get("altitude_hakiki_deg") or 0)
     elg = float(elong.get("geosentris_deg") or 0)
+
+    # Ijtima' = waktu konjungsi. API bisa mengirim objek {lokal, utc} atau string ISO.
+    ij_raw = res.get("ijtima_terdekat")
+    if isinstance(ij_raw, str):
+        ijtima_lokal, ijtima_utc = _parse_iso(ij_raw), None
+    elif isinstance(ij_raw, dict):
+        ijtima_lokal = _parse_iso(ij_raw.get("lokal") or ij_raw.get("utc"))
+        ijtima_utc = _parse_iso(ij_raw.get("utc"))
+    else:
+        ijtima_lokal, ijtima_utc = None, None
+
+    tgl_raw = res.get("parameter", {}).get("tanggal")
+    try:
+        tanggal_dt = _date.fromisoformat(tgl_raw) if tgl_raw else None
+    except (ValueError, TypeError):
+        tanggal_dt = None
+
+    # Iluminasi bisa berupa angka atau objek; ambil bentuk yang tersedia.
+    ilum_raw = res.get("iluminasi")
+    if isinstance(ilum_raw, dict):
+        iluminasi = _as_float(_first(ilum_raw.get("persen"), ilum_raw.get("percent"), ilum_raw.get("nilai")))
+    else:
+        iluminasi = _as_float(ilum_raw)
+    if iluminasi is None:
+        iluminasi = _as_float(_first(bulan.get("iluminasi_persen"), bulan.get("iluminasi")))
+
+    az_bulan = _as_float(bulan.get("azimuth_deg"))
+    az_matahari = _as_float((res.get("posisi_matahari") or {}).get("azimuth_deg"))
+
+    sunset_dt = _parse_iso((res.get("matahari_terbenam") or {}).get("lokal"))
+    moonset_raw = _first(res.get("bulan_terbenam"), res.get("terbenam_bulan"))
+    if isinstance(moonset_raw, dict):
+        moonset_dt = _parse_iso(_first(moonset_raw.get("lokal"), moonset_raw.get("utc")))
+    else:
+        moonset_dt = _parse_iso(moonset_raw)
+    lag_menit = _as_float(res.get("lag_menit"))
+    if lag_menit is None and sunset_dt and moonset_dt:
+        lag_menit = (moonset_dt - sunset_dt).total_seconds() / 60
+
     return {
-        "tanggal": res.get("parameter", {}).get("tanggal"),
+        "tanggal": tgl_raw,
+        "tanggal_dt": tanggal_dt,
         "sunset": _fmt_jam(res.get("matahari_terbenam", {}).get("lokal")),
+        "moonset": moonset_dt.strftime("%H:%M") if moonset_dt else "",
+        "lag_menit": int(round(lag_menit)) if lag_menit is not None else None,
         "tinggi": round(alt, 3),
         "elongasi": round(elg, 3),
         "umur_jam": round(float(res.get("umur_bulan_jam") or 0), 1),
-        "ijtima": _fmt_jam(res.get("ijtima_terdekat", {}).get("lokal")),
+        "iluminasi": round(iluminasi, 2) if iluminasi is not None else None,
+        "az_bulan": round(az_bulan, 1) if az_bulan is not None else None,
+        "az_matahari": round(az_matahari, 1) if az_matahari is not None else None,
+        "ijtima": ijtima_lokal,
+        "ijtima_utc": ijtima_utc,
+        "ijtima_jam": _fmt_jam((ij_raw or {}).get("lokal") if isinstance(ij_raw, dict) else ij_raw),
         "tinggi_ok": m.get("tinggi_min_3_deg"),
         "elong_ok": m.get("elongasi_geo_min_6_4_deg"),
         "ijtima_ok": m.get("ijtima_sebelum_maghrib"),

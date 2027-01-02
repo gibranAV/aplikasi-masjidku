@@ -36,6 +36,29 @@ class AstronomyAppTests(TestCase):
         r = self.client.get(reverse("astronomy:hisab"))
         self.assertEqual(r.status_code, 200)
 
+    def test_pratinjau_desain_hilal(self):
+        for versi in (1, 2, 3):
+            r = self.client.get(reverse("astronomy:hisab_desain", args=[versi]))
+            self.assertEqual(r.status_code, 200)
+
+    def test_ijtima_diformat_lengkap(self):
+        from astronomy.views import _render_hilal
+
+        res = {
+            "ijtima_terdekat": {
+                "lokal": "2027-01-07T04:30:00+07:00",
+                "utc": "2027-01-06T21:30:00Z",
+            },
+            "posisi_bulan": {"altitude_hakiki_deg": 4.2},
+            "elongasi": {"geosentris_deg": 7.1},
+            "mabims": {},
+        }
+        data = _render_hilal(res, None, None)
+        self.assertEqual(
+            (data["ijtima"].day, data["ijtima"].hour, data["ijtima"].minute), (7, 4, 30)
+        )
+        self.assertEqual((data["ijtima_utc"].day, data["ijtima_utc"].hour), (6, 21))
+
     def test_pengaturan_simpan(self):
         site = ObservationSite.objects.first()
         r = self.client.post(reverse("astronomy:pengaturan"), {
