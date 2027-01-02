@@ -43,3 +43,19 @@ systemctl restart almasajid
 - Cek cepat: `ls -l staticfiles/staticfiles.json` dan
   `curl -s https://almasajid.my.id/auth/login/ | grep -o 'styles\.[a-f0-9]*\.css'`.
 
+### Setelah mengubah `.env` atau memasang dependency
+Gunicorn membaca `.env` dan memuat kode hanya saat proses mulai. Tanpa restart, worker lama tetap memakai konfigurasi lama (pernah terjadi: fase gerhana hilang karena `FALAK_EPHEMERIS_PATH` belum terbaca).
+
+- Restart **sebagai root**, bukan user `almasajid`:
+  ```bash
+  systemctl restart almasajid
+  ```
+- Pastikan waktu start service lebih baru daripada `.env`:
+  ```bash
+  ENV_TS=$(stat -c %Y /srv/almasajid/app/.env)
+  START_TS=$(date -d "$(systemctl show almasajid -p ExecMainStartTimestamp --value)" +%s)
+  [ "$START_TS" -ge "$ENV_TS" ] && echo "OK" || echo "PERLU RESTART"
+  ```
+- Untuk fitur falak lokal (fase gerhana, ekliptika) diperlukan `skyfield` di venv Django **dan** `FALAK_EPHEMERIS_PATH` yang menunjuk file `de440s.bsp` yang benar-benar ada.
+
+
